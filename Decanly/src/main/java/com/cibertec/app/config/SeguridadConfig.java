@@ -89,6 +89,8 @@ public class SeguridadConfig {
                 .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/configuracion", "/api/inicio", "/api/marcas",
                         "/api/productos/**", "/api/packs/**", "/api/imagenes/**", "/imagenes/**").permitAll()
                 .requestMatchers(HttpMethod.HEAD, "/api/imagenes/**", "/imagenes/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs",
+                        "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
                 .anyRequest().denyAll())
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint((request, response, error) ->

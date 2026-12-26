@@ -59,6 +59,15 @@ class ApiAngularIntegrationTest {
                 .header(csrf.get("headerName").asText(), csrf.get("token").asText()));
     }
 
+    @Test void swaggerPublicaLaApiConProteccionCsrf() throws Exception {
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+        mvc.perform(get("/swagger-ui/swagger-initializer.js")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("requestInterceptor: async")));
+        mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/productos'].get").exists());
+        mvc.perform(delete("/api/carrito")).andExpect(status().isForbidden());
+    }
+
     @Test void corsConCredencialesSoloDesdeAngular() throws Exception {
         mvc.perform(options("/api/carrito/productos").header("Origin", ORIGEN)
                 .header("Access-Control-Request-Method","POST")

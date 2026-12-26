@@ -18,6 +18,12 @@ Las pruebas usan datos sintéticos y H2. Para comprobar el servicio en local, ab
 
 Para Docker Compose copia [la plantilla de entorno](Decanly/.env.example) a `Decanly/.env` y completa las credenciales. Usa `COOKIE_SECURE=false` únicamente para pruebas locales por HTTP. Desde `Decanly/` ejecuta `docker compose up --build`. La imagen usa el perfil `prod` y expone el puerto interno 8080. En Railway configura el directorio raíz `/Decanly`, el Dockerfile y las variables del entorno. El paquete ejecutable se genera con `sh mvnw package`.
 
+## Pruebas con Swagger UI
+
+Con la API iniciada, abre `http://localhost:8091/swagger-ui/index.html` y ajusta el puerto si usas `PORT`. Elige `GET /api/productos`, pulsa **Try it out** y luego **Execute**. El contrato OpenAPI está en `/v3/api-docs`. El perfil `prod` desactiva ambos recursos.
+
+Swagger obtiene el token CSRF antes de cada escritura en esta API. Para probar rutas administrativas, ejecuta `POST /api/sesion` con las credenciales de un administrador de pruebas. El navegador conserva la sesión. Usa `DELETE /api/sesion` para salir. Las operaciones modifican la base conectada, así que usa datos de prueba.
+
 ## Conexión del cliente
 
 - En desarrollo, el origen autorizado por defecto es `http://localhost:4200`. Usa la base `http://localhost:8091/api` y `withCredentials: true` en todas las llamadas a este servidor, incluso las de invitado. Usa el mismo nombre de host en ambos servicios.
