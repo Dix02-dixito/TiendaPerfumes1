@@ -1,0 +1,12 @@
+.git
+.metadata
+.settings
+.env
+.env.*
+target
+**/node_modules
+backups
+BaseDeDatos
+database
+.secrets
+*.log

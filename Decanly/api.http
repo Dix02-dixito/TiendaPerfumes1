@@ -1,0 +1,79 @@
+# VS Code REST Client. Habilita la conservación de cookies entre peticiones.
+# Selecciona un ID y un tamaño del catálogo que tengan stock.
+@api = http://localhost:8091/api
+@productoId = 1
+@ml = 5
+
+### Configuración pública
+GET {{api}}/configuracion
+
+### Portada
+GET {{api}}/inicio
+
+### Catálogo
+GET {{api}}/productos?pagina=1&seccion=Todo&orden=featured
+
+### Detalle y fotos por presentación
+GET {{api}}/productos/{{productoId}}
+
+### Promociones
+GET {{api}}/packs
+
+### Obtener el token de esta sesión antes de escribir
+# @name csrf
+GET {{api}}/csrf
+
+### Añadir un perfume al carrito de esta sesión
+# @name alta
+POST {{api}}/carrito/productos
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf.response.body.$.token}}
+
+{"productoId":{{productoId}},"ml":{{ml}},"cantidad":1}
+
+### Ver el resumen y las sugerencias
+GET {{api}}/carrito
+
+### Revisar formas de entrega y total
+# @name entrega
+GET {{api}}/carrito/entrega
+
+### Preparar un enlace de WhatsApp sin enviar mensajes ni reservar stock
+POST {{api}}/carrito/entrega
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf.response.body.$.token}}
+
+{
+  "totalVisto": {{entrega.response.body.$.carrito.total}},
+  "datos": {
+    "modalidad": "LIMA",
+    "nombreCliente": "Cliente de prueba",
+    "telefono": "999888777",
+    "direccion": "Av. Ejemplo 123",
+    "aceptaTerminos": true
+  }
+}
+
+### Selección de perfumes para un pack personalizado
+GET {{api}}/pack-personalizado
+
+### Consultar la sesión
+GET {{api}}/sesion
+
+### Inicio de sesión opcional con variables de entorno del cliente HTTP
+POST {{api}}/sesion
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf.response.body.$.token}}
+
+{"email":"{{$processEnv ADMIN_EMAIL}}","password":"{{$processEnv ADMIN_PASSWORD}}"}
+
+### Actualizar el token tras iniciar sesión
+# @name csrfAdmin
+GET {{api}}/csrf
+
+### Consultar el panel de administración
+GET {{api}}/admin/dashboard?periodo=mes
+
+### Cerrar la sesión y descartar su carrito
+DELETE {{api}}/sesion
+X-CSRF-TOKEN: {{csrfAdmin.response.body.$.token}}
