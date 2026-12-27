@@ -1,0 +1,78 @@
+@use 'styles/tokens' as *;
+
+:root { --hdr-h: #{$hdr-h}; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 15px/1.5 $font-body; color: $ink; background: $ground; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { font-family: $font-display; font-weight: 500; line-height: 1.02; letter-spacing: -.01em; margin: 0; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+button { font: inherit; }
+
+.wrap { max-width: $wrap; margin: 0 auto; padding: 0 40px; @media (max-width: $mobile) { padding: 0 20px; } }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: $mut; }
+.muted { color: $mut; }
+.small { font-size: 13px; }
+
+/* Botones: negro como principal, borde negro como secundario */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 18px; border: 1px solid transparent; border-radius: 0; cursor: pointer;
+  font: 500 12px/1 $font-body; letter-spacing: .12em; text-transform: uppercase; text-decoration: none;
+  background: $ground; color: $ink; transition: background-color .2s, color .2s, border-color .2s;
+  &:disabled, &.is-disabled { opacity: .45; cursor: not-allowed; }
+}
+.btn-ink  { background: $ink; color: #fff; &:hover:not(:disabled) { background: #000; } }
+.btn-line { border-color: $ink; background: transparent; &:hover:not(:disabled) { background: $ink; color: #fff; } }
+.btn-wa   { background: $wa; color: #fff; }
+.btn-pill { border-radius: 999px; }
+.btn-block { width: 100%; }
+.btn-sm { padding: 10px 12px; font-size: 11px; }
+
+/* Tamaños 3 · 5 · 10 ml en píldoras separadas */
+.sizes { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 18px; }
+.chip {
+  position: relative; min-width: 54px; padding: 7px 14px; text-align: center; cursor: pointer;
+  border: 1px solid $line; border-radius: 999px; background: $ground; color: $ink; font: 500 12px/1 $font-body;
+  &:hover { border-color: #999; }
+  &.on { background: $ink; color: #fff; border-color: $ink; }
+  &.out { color: #B5B5B5; text-decoration: line-through; }
+}
+.best-tag {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font: 600 9px/1 $font-body; letter-spacing: .1em; text-transform: uppercase; color: $acc; font-style: normal;
+}
+@media (max-width: 520px) { .sizes { gap: 6px; } .chip { padding: 6px 10px; min-width: 44px; } }
+
+/* Etiquetas */
+.tag { display: inline-block; padding: 4px 7px; border-radius: 3px; font: 600 10px/1 $font-body; letter-spacing: .1em; text-transform: uppercase; background: $ground; color: $ink; }
+.tag-acc { background: $acc; color: #fff; }
+
+/* Formularios */
+.input { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid $line; background: $ground; font: inherit;
+  &:focus { outline: 2px solid $ink; outline-offset: -1px; } }
+.field.err .input { border-color: $err; background: #FFF8F8; }
+
+/* Utilidades */
+.only-d { @media (max-width: $mobile) { display: none !important; } }
+.only-m { @media (min-width: #{$mobile + 1}) { display: none !important; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Altura real del encabezado (en celular suma la fila del buscador) */
+:root { --hdr-total: var(--hdr-h); }
+@media (max-width: $mobile) { :root { --hdr-total: calc(var(--hdr-h) + 52px); } }
+
+/* Aparición suave al bajar */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+/* Encabezados de sección */
+.sec { padding: 72px 0 0; @media (max-width: $mobile) { padding-top: 52px; } }
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px;
+  h2 { font-size: clamp(32px, 4vw, 46px); }
+  a { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+}
+.skel { background: linear-gradient(90deg, $tile 0%, #ECECEA 50%, $tile 100%); background-size: 200% 100%;
+  animation: skel 1.2s linear infinite; border-radius: 14px; }
+@keyframes skel { to { background-position: -200% 0; } }
