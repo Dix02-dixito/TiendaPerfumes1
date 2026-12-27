@@ -1,0 +1,28 @@
+<article class="card">
+  <a class="ph" [routerLink]="['/perfume', perfume().id]" [attr.aria-label]="'Ver ' + perfume().nombre">
+    <img #foto [src]="tienda.imagen(perfume().imagenId)" [alt]="perfume().marca.nombre + ' ' + perfume().nombre"
+         loading="lazy" [class.agotado]="!perfume().conStock">
+    @if (perfume().descuento) { <span class="tag tag-acc pin">-{{ perfume().descuento }}%</span> }
+  </a>
+  <div class="body">
+    <span class="brand">{{ perfume().marca.nombre }}</span>
+    <a class="name" [routerLink]="['/perfume', perfume().id]" [title]="perfume().nombre">{{ perfume().nombre }}</a>
+    <div class="price">
+      @if (pres(); as p) {
+        @if (p.precioFinal < p.precio) { <span class="now off">{{ p.precioFinal | money }}</span><s>{{ p.precio | money }}</s> }
+        @else { <span class="now">{{ p.precio | money }}</span> }
+      }
+    </div>
+    <app-size-picker [opciones]="opciones()" [(ml)]="ml" />
+    <div class="buy">
+      @if (hayStock()) {
+        <button type="button" class="btn btn-line btn-sm btn-block btn-pill" [disabled]="enviando()" (click)="agregar()">
+          <app-icon name="bag" /><span class="only-d">Agregar al carrito</span><span class="only-m">Agregar</span>
+        </button>
+        <button type="button" class="btn btn-ink btn-sm btn-block btn-pill" [disabled]="enviando()" (click)="comprar()">Comprar ahora</button>
+      } @else {
+        <button type="button" class="btn btn-line btn-sm btn-block btn-pill" disabled>Agotado en {{ ml() }} ml</button>
+      }
+    </div>
+  </div>
+</article>

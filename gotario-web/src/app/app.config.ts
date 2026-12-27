@@ -2,7 +2,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { apiInterceptor } from './core/api.interceptor';
-import { routes } from './app.routes';
+import { routes } from './app.rutas';
 import { API_URL } from './core/api.config';
 import { environment } from '../environments/environment';
 

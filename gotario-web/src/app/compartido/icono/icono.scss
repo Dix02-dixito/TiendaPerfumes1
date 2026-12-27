@@ -1,0 +1,13 @@
+:host {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+span {
+  display: contents;
+}
+:host ::ng-deep svg {
+  width: 100%;
+  height: 100%;
+}

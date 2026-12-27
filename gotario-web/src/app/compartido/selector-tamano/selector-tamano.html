@@ -1,0 +1,10 @@
+<div class="sizes" role="radiogroup" aria-label="Tamaño del decant">
+  @for (o of opciones(); track o.ml) {
+    <button type="button" class="chip" role="radio"
+            [class.on]="ml() === o.ml" [class.out]="o.stock <= 0" [attr.aria-checked]="ml() === o.ml"
+            (click)="ml.set(o.ml)">
+      @if (o.ml === destacado) { <em class="best-tag">Más vendido</em> }
+      {{ o.ml }} ml
+    </button>
+  }
+</div>

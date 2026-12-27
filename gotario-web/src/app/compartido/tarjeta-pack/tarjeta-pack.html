@@ -1,0 +1,24 @@
+<article class="pk">
+  <a class="ph" [routerLink]="['/promociones', pack().id]" [attr.aria-label]="'Ver ' + pack().nombre">
+    <span class="pill">Pack -{{ pack().descuento }}%</span>
+    <span class="trio">
+      @for (f of frascos(); track $index) {
+        <img [src]="f.src" [alt]="f.alt" loading="lazy" [class]="'b' + $index" #frasco>
+      }
+    </span>
+  </a>
+  <div class="body">
+    @if (pack().etiqueta) { <span class="eyebrow">{{ pack().etiqueta }}</span> }
+    <a class="name" [routerLink]="['/promociones', pack().id]">{{ pack().nombre }}</a>
+    @if (variante(); as v) {
+      <div class="price">@if (v.base > v.total) { <s>{{ v.base | money }}</s> }<b>{{ v.total | money }}</b></div>
+    }
+    <app-size-picker [opciones]="opciones()" [(ml)]="ml" />
+    @if ((variante()?.stock ?? 0) > 0) {
+      <button class="btn btn-ink btn-pill add" [disabled]="enviando()" (click)="agregar(false)"><app-icon name="plus" />Añadir al carrito</button>
+      <button class="now" [disabled]="enviando()" (click)="agregar(true)">Comprar ahora →</button>
+    } @else {
+      <button class="btn btn-line btn-pill add" disabled>Agotado en {{ ml() }} ml</button>
+    }
+  </div>
+</article>

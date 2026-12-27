@@ -1,0 +1,32 @@
+<section class="hero" (pointermove)="mover($event)" (pointerleave)="centrar()"
+         [style.--px]="px()" [style.--py]="py()">
+  <!-- @for con un solo elemento: reinicia la animación de entrada al cambiar de panel -->
+  @for (b of [actual()]; track b.id) {
+    <h1 class="word" [style.font-size.vw]="tamano()">{{ b.titulo }}</h1>
+    <img class="ruinas" src="img/banner-ruinas.png" alt="" aria-hidden="true" (error)="$any($event.target).hidden = true">
+    <picture class="frasco">
+      @if (b.imagenMovilId) { <source media="(max-width: 759px)" [srcset]="tienda.imagen(b.imagenMovilId)"> }
+      <img #frasco [src]="tienda.imagen(b.imagenId)" [alt]="b.descripcion || b.titulo">
+    </picture>
+
+    <div class="info wrap">
+      @if (b.etiqueta) { <p class="eyebrow">{{ b.etiqueta }}</p> }
+      @if (b.productoId && b.productoActivo) {
+        <div class="acts">
+          <a class="btn btn-ink btn-pill" [routerLink]="['/perfume', b.productoId]">{{ b.textoEnlace || 'Ver perfume' }}</a>
+          <button class="btn btn-pill white" [disabled]="enviando()" (click)="agregar(b.productoId)">Agregar al carrito</button>
+        </div>
+        <p class="hint">Decant de {{ destacado }} ml · el más vendido</p>
+      }
+    </div>
+  }
+
+  @if (paneles().length > 1) {
+    <div class="dots">
+      @for (p of paneles(); track p.id; let i = $index) {
+        <button [class.on]="i === idx()" (click)="ir(i)" [attr.aria-label]="'Ver campaña ' + (i + 1)"></button>
+      }
+    </div>
+  }
+  @if (pedirPermiso()) { <button class="tilt" (click)="activarInclinacion()">Inclina tu celular ✦</button> }
+</section>

@@ -1,0 +1,59 @@
+@if (carrito.abierto()) {
+  <div class="scrim" (click)="cerrar()"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-label="Tu bolsa">
+    <div class="top">
+      <h2>Tu bolsa <span>({{ r().cantidad }})</span></h2>
+      <button class="ib" (click)="cerrar()" aria-label="Cerrar"><app-icon name="x" /></button>
+    </div>
+
+    @if (filas().length) {
+      <div class="quick">
+        <span>Total <b>{{ r().total | money }}</b></span>
+        <button class="btn btn-ink btn-sm btn-pill" (click)="ir('/entrega')">Elegir envío</button>
+      </div>
+      <app-free-ship-road [porcentaje]="r().porcentaje" [falta]="r().falta" [gratis]="r().gratis" />
+
+      <ul class="lines" [class.busy]="carrito.cargando()">
+        @for (f of filas(); track f.clave) {
+          <li class="line">
+            <a class="ph" [class.pk]="f.esPack" [routerLink]="f.link" (click)="cerrar()">
+              @for (src of f.imgs; track $index) { <img [src]="src" alt=""> }
+            </a>
+            <div class="info">
+              <a class="name" [routerLink]="f.link" (click)="cerrar()">{{ f.titulo }}</a>
+              <span class="sub">{{ f.sub }}</span>
+              <div class="row">
+                @if (f.esPack) {
+                  <button class="lnk" (click)="accion(f.lineaId, A.duplicar)"><app-icon name="copy" />Duplicar</button>
+                } @else {
+                  <div class="qty">
+                    <button (click)="accion(f.lineaId, A.restar)" aria-label="Menos"><app-icon name="minus" /></button>
+                    <span>{{ f.cantidad }}</span>
+                    <button (click)="accion(f.lineaId, A.sumar)" aria-label="Más"><app-icon name="plus" /></button>
+                  </div>
+                }
+                <span class="price">@if (f.base > f.total) { <s>{{ f.base | money }}</s> }<b>{{ f.total | money }}</b></span>
+              </div>
+            </div>
+            <button class="ib rm" (click)="accion(f.lineaId, A.quitar)" [attr.aria-label]="'Quitar ' + f.titulo"><app-icon name="trash" /></button>
+          </li>
+        }
+      </ul>
+
+      <div class="foot">
+        <div class="sum"><span>Subtotal</span><span>{{ r().subtotal | money }}</span></div>
+        @if (r().ahorro) { <div class="sum save"><span>Ahorras</span><span>-{{ r().ahorro | money }}</span></div> }
+        <div class="sum tot"><span>Total</span><span>{{ r().total | money }}</span></div>
+        <button class="btn btn-ink btn-block btn-pill" (click)="ir('/entrega')">Elegir envío</button>
+        <button class="btn btn-line btn-block btn-pill" (click)="ir('/bolsa')">Ver bolsa completa</button>
+      </div>
+    } @else {
+      <div class="empty">
+        <app-icon name="bag" class="big" />
+        <h3>Tu bolsa está vacía</h3>
+        <p>Elige tu aroma en 3, 5 o 10 ml.</p>
+        <button class="btn btn-ink btn-pill" (click)="ir('/catalogo')">Ver catálogo</button>
+      </div>
+    }
+  </aside>
+}

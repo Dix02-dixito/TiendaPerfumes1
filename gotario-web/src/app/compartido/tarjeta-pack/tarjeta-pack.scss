@@ -1,0 +1,112 @@
+:host {
+  display: block;
+}
+.pk {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.ph {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  aspect-ratio: 1000/860;
+  background: #f4f4f2;
+  border-radius: 22px;
+  overflow: hidden;
+  padding-bottom: 9%;
+}
+.pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #8a1c2c;
+  color: #fff;
+  font:
+    600 11px/1 Inter,
+    sans-serif;
+  letter-spacing: 0.06em;
+}
+.trio {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 72%;
+}
+.trio img {
+  height: 82%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.16));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.trio .b1 {
+  height: 100%;
+  z-index: 1;
+  margin: 0 -6%;
+}
+.trio .b0 {
+  transform: rotate(-6deg);
+}
+.trio .b2 {
+  transform: rotate(6deg);
+}
+.ph:hover .b0 {
+  transform: rotate(-10deg) translateX(-8px);
+}
+.ph:hover .b2 {
+  transform: rotate(10deg) translateX(8px);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding-top: 16px;
+  flex: 1;
+}
+.name {
+  font:
+    500 26px/1.05 'Cormorant Garamond',
+    Georgia,
+    serif;
+  text-decoration: none;
+}
+.price {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.price s {
+  font-size: 13px;
+  color: #6b6b6b;
+}
+.price b {
+  font-size: 18px;
+}
+app-size-picker ::ng-deep .sizes {
+  justify-content: center;
+}
+.add {
+  margin-top: 14px;
+  min-width: 220px;
+}
+.add app-icon {
+  width: 15px;
+  height: 15px;
+}
+.now {
+  margin-top: 8px;
+  border: 0;
+  background: none;
+  font:
+    500 13px Inter,
+    sans-serif;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

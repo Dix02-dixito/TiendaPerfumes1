@@ -1,0 +1,178 @@
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: block;
+}
+.hdr {
+  background: #fff;
+  box-shadow: 0 1px 0 #e3e3e0;
+  transition:
+    background 0.35s,
+    box-shadow 0.35s;
+}
+:host(.clear) .hdr {
+  background: transparent;
+  box-shadow: none;
+}
+.in {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--hdr-h);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    600 30px/1 'Cormorant Garamond',
+    Georgia,
+    serif;
+  text-decoration: none;
+  color: #111;
+}
+.drop {
+  width: 16px;
+  height: 18px;
+  color: #8a1c2c;
+}
+.nav {
+  display: flex;
+  gap: 4px;
+}
+.nav a {
+  padding: 8px 10px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #111;
+  border-bottom: 2px solid transparent;
+}
+.nav a.on {
+  border-bottom-color: #8a1c2c;
+}
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 300px;
+  margin-left: auto;
+}
+.search app-icon {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: #6b6b6b;
+}
+.search input {
+  width: 100%;
+  padding: 11px 12px 11px 38px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f4f2;
+  font: inherit;
+}
+:host(.clear) .search input {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(6px);
+}
+.search.m {
+  max-width: none;
+  margin: 0 auto 10px;
+}
+.acts {
+  display: flex;
+  gap: 4px;
+}
+.ib {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: #111;
+  cursor: pointer;
+}
+.badge {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #111;
+  color: #fff;
+  font:
+    600 10px/18px Inter,
+    sans-serif;
+}
+.bag app-icon {
+  transition:
+    transform 0.3s,
+    color 0.3s;
+}
+.bag.opening app-icon {
+  transform: scale(1.2);
+  color: #8a1c2c;
+}
+.bag.bump .badge {
+  animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.5);
+  }
+}
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 60;
+}
+.mmenu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(84vw, 320px);
+  background: #fff;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  padding: 64px 24px;
+  animation: in 0.3s ease;
+}
+.mmenu a {
+  padding: 12px 0;
+  font:
+    500 26px/1.1 'Cormorant Garamond',
+    Georgia,
+    serif;
+  text-decoration: none;
+  color: #111;
+  border-bottom: 1px solid #e3e3e0;
+}
+.close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+@keyframes in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@media (max-width: 759px) {
+  .in {
+    gap: 8px;
+  }
+  .logo {
+    font-size: 26px;
+    margin-right: auto;
+  }
+}

@@ -1,0 +1,11 @@
+<div class="road" [class.done]="gratis()">
+  <p class="msg">
+    @if (gratis()) { ¡Listo! Tienes <b>envío gratis</b> en Lima }
+    @else { Te faltan <b>{{ falta() | money }}</b> para el envío gratis }
+  </p>
+  <div class="track" role="progressbar" [attr.aria-valuenow]="pct()" aria-valuemin="0" aria-valuemax="100">
+    <div class="fill" [style.width.%]="pct()"></div>
+    <span class="cart" [style.left.%]="pos()"><app-icon name="cart" /></span>
+    <span class="gift"><app-icon name="gift" /></span>
+  </div>
+</div>

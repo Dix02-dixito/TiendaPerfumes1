@@ -1,0 +1,223 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 80;
+  animation: f 0.25s;
+}
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100vw, 420px);
+  background: #fff;
+  z-index: 81;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px;
+  overflow-y: auto;
+  animation: s 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes f {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes s {
+  from {
+    transform: translateX(100%);
+  }
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0 10px;
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+}
+h2 {
+  font-size: 30px;
+}
+h2 span {
+  font:
+    400 14px Inter,
+    sans-serif;
+  color: #6b6b6b;
+}
+.ib {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: #111;
+}
+.quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #f4f4f2;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.lines {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  transition: opacity 0.2s;
+}
+.lines.busy {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.line {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid #e3e3e0;
+  position: relative;
+}
+.ph {
+  width: 76px;
+  height: 76px;
+  border-radius: 12px;
+  background: #f4f4f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.ph img {
+  max-height: 76%;
+  max-width: 60%;
+  object-fit: contain;
+}
+.ph.pk img {
+  max-width: 30%;
+  margin: 0 -2px;
+}
+.info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 28px;
+}
+.name {
+  font:
+    500 19px/1.1 'Cormorant Garamond',
+    Georgia,
+    serif;
+  text-decoration: none;
+  color: #111;
+}
+.sub {
+  font-size: 12px;
+  color: #6b6b6b;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.qty {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e3e3e0;
+  border-radius: 999px;
+}
+.qty button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.qty app-icon {
+  width: 14px;
+  height: 14px;
+}
+.qty span {
+  min-width: 20px;
+  text-align: center;
+  font-size: 13px;
+}
+.price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 14px;
+}
+.price s {
+  font-size: 11px;
+  color: #6b6b6b;
+}
+.lnk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font:
+    500 12px Inter,
+    sans-serif;
+  padding: 0;
+}
+.lnk app-icon {
+  width: 14px;
+  height: 14px;
+}
+.rm {
+  position: absolute;
+  top: 10px;
+  right: -8px;
+  color: #6b6b6b;
+}
+.foot {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  padding: 14px 0 20px;
+  margin-top: auto;
+  border-top: 1px solid #e3e3e0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sum {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.save {
+  color: #8a1c2c;
+}
+.tot {
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.empty {
+  margin: auto;
+  text-align: center;
+  padding: 40px 0;
+}
+.empty .big {
+  width: 44px;
+  height: 44px;
+  color: #bdbdbd;
+}
+.empty p {
+  color: #6b6b6b;
+}

@@ -1,0 +1,32 @@
+import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class FlyService {
+  private target: HTMLElement | null = null;
+  readonly volando = signal(false);
+  readonly llegada = signal(0);
+
+  registrar(el: HTMLElement) { this.target = el; }
+
+  volar(desde?: HTMLElement | null): Promise<void> {
+    const to = this.target;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!desde || !to || quieto) { this.llegada.update(n => n + 1); return Promise.resolve(); }
+
+    const a = desde.getBoundingClientRect(), b = to.getBoundingClientRect();
+    const g = desde.cloneNode(true) as HTMLElement;
+    Object.assign(g.style, { position: 'fixed', left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`,
+      height: `${a.height}px`, margin: '0', zIndex: '1000', pointerEvents: 'none', objectFit: 'contain' });
+    document.body.appendChild(g);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+
+    this.volando.set(true);
+    return g.animate([
+      { transform: 'translate(0,0) scale(1)' },
+      { transform: `translate(${dx * .45}px,${dy * .45 - 120}px) scale(.55) rotate(-12deg)`, offset: .5 },
+      { transform: `translate(${dx}px,${dy}px) scale(.1) rotate(-20deg)`, opacity: .4 },
+    ], { duration: 780, easing: 'cubic-bezier(.5,0,.3,1)' }).finished.then(() => {
+      g.remove(); this.volando.set(false); this.llegada.update(n => n + 1);
+    });
+  }
+}

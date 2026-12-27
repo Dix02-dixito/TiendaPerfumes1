@@ -1,0 +1,10 @@
+@if (marcas().length) {
+  <div class="mq" aria-label="Marcas">
+    <div class="track" [style.animation-duration.s]="duracion()">
+      @for (m of doble(); track $index) {
+        <a [routerLink]="['/catalogo']" [queryParams]="{ marca: m.nombre }"
+           [class.esp]="espaciada(m.nombre)" [attr.aria-hidden]="$index >= marcas().length">{{ m.nombre }}</a>
+      }
+    </div>
+  </div>
+}

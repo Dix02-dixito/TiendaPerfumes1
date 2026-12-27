@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, finalize, map, tap, throwError } from 'rxjs';
 import { API_URL } from './api.config';
-import { Perfume, ResumenCarrito, ResumenPack, VistaCarrito, VistaEntrega, EntregaFormulario } from './api.models';
+import { Perfume, ResumenCarrito, ResumenPack, VistaCarrito, VistaEntrega, EntregaFormulario } from './api.modelos';
 
 
 

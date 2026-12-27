@@ -1,0 +1,101 @@
+:host {
+  display: block;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.ph {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  background: #f4f4f2;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.ph img {
+  max-width: 62%;
+  max-height: 76%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.16));
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ph:hover img {
+  transform: translateY(-6px);
+}
+.ph img.agotado {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.pin {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 3px;
+  padding-top: 12px;
+}
+.brand {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6b6b6b;
+}
+.name {
+  font:
+    500 22px/1.1 'Cormorant Garamond',
+    Georgia,
+    serif;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 22px;
+}
+.now {
+  font-weight: 600;
+  font-size: 16px;
+}
+.now.off {
+  color: #8a1c2c;
+}
+s {
+  font-size: 12px;
+  color: #6b6b6b;
+}
+app-size-picker {
+  margin-top: 6px;
+}
+.buy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.buy app-icon {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 520px) {
+  .name {
+    font-size: 18px;
+  }
+  .btn-sm {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    padding: 10px 6px;
+  }
+}

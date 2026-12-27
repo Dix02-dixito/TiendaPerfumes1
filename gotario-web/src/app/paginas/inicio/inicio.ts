@@ -1,0 +1,59 @@
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { forkJoin, of, catchError } from 'rxjs';
+import { Inicio, MarcaDto, Novedad, Perfume } from '../../core/api.modelos';
+import { TiendaService } from '../../core/tienda.service';
+import { Hero } from './banner/banner';
+import { BrandMarquee } from './carrusel-marcas/carrusel-marcas';
+import { ProductCard } from '../../compartido/tarjeta-perfume/tarjeta-perfume';
+import { PackCard } from '../../compartido/tarjeta-pack/tarjeta-pack';
+import { MoneyPipe } from '../../compartido/soles.pipe';
+import { Reveal } from '../../compartido/aparecer';
+
+/** AJUSTA: parámetro del catálogo para la familia olfativa (tu API acepta ocasion y estilo) */
+const FAMILIAS = [
+  { nombre: 'Verano', img: 'img/familias/verano.jpg', color: '#DCE6E4' },
+  { nombre: 'Invierno', img: 'img/familias/invierno.jpg', color: '#D9D9DC' },
+  { nombre: 'Dulce', img: 'img/familias/dulce.jpg', color: '#EFE4D6' },
+  { nombre: 'Amaderado', img: 'img/familias/amaderado.jpg', color: '#DCD3C8' },
+];
+
+const desde = (p: Perfume) => {
+  const precios = p.presentaciones.filter(x => x.stock > 0).map(x => x.precioFinal);
+  return precios.length ? Math.min(...precios) : null;
+};
+
+@Component({
+  selector: 'app-home',
+  imports: [RouterLink, Hero, BrandMarquee, ProductCard, PackCard, MoneyPipe, Reveal],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './inicio.html',
+  styleUrl: './inicio.scss',
+})
+export class Home implements OnInit {
+  readonly tienda = inject(TiendaService);
+  readonly familias = FAMILIAS;
+
+  readonly d = signal<Inicio | null>(null);
+  readonly marcas = signal<MarcaDto[]>([]);
+  readonly estado = signal<'cargando' | 'listo' | 'error'>('cargando');
+
+  private novedades = computed<Novedad[]>(() => [...(this.d()?.novedades ?? [])].sort((a, b) => a.posicion - b.posicion));
+  readonly principal = computed(() => this.novedades().find(n => n.favorito) ?? this.novedades()[0]);
+  readonly resto = computed(() => this.novedades().filter(n => n !== this.principal()).slice(0, 4));
+
+  ngOnInit() { this.cargar(); }
+
+  cargar() {
+    this.estado.set('cargando');
+    forkJoin({
+      inicio: this.tienda.inicio(),
+      marcas: this.tienda.marcas().pipe(catchError(() => of([] as MarcaDto[]))), // sin marcas, el Inicio igual carga
+    }).subscribe({
+      next: r => { this.d.set(r.inicio); this.marcas.set(r.marcas); this.estado.set('listo'); },
+      error: () => this.estado.set('error'),
+    });
+  }
+
+  precioDesde(p: Perfume) { return desde(p); }
+}

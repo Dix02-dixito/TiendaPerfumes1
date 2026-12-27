@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, shareReplay, tap } from 'rxjs';
 import { API_URL } from './api.config';
-import { Configuracion, DetallePack, DetalleProducto, FiltrosCatalogo, Inicio, MarcaDto, Pack, Pagina, Perfume } from './api.models';
+import { Configuracion, DetallePack, DetalleProducto, FiltrosCatalogo, Inicio, MarcaDto, Pack, Pagina, Perfume } from './api.modelos';
 
 @Injectable({ providedIn: 'root' })
 export class TiendaService {

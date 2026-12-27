@@ -1,0 +1,34 @@
+<header class="hdr">
+  <div class="wrap in">
+    <button class="ib only-m" (click)="menu.set(true)" aria-label="Abrir menú"><app-icon name="menu" /></button>
+    <a routerLink="/" class="logo" aria-label="Gotario, inicio"><app-icon name="drop" class="drop" />gotario</a>
+    <nav class="nav only-d" aria-label="Principal">
+      @for (l of links; track l.path) {
+        <a [routerLink]="l.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: l.path === '/' }">{{ l.label }}</a>
+      }
+    </nav>
+    <form class="search only-d" role="search" (submit)="buscar($event, q.value)">
+      <app-icon name="search" /><input #q type="search" placeholder="Buscar perfume o marca" aria-label="Buscar perfume o marca">
+    </form>
+    <div class="acts">
+      <a routerLink="/admin" class="ib" aria-label="Mi cuenta"><app-icon name="user" /></a>
+      <button #bolsa class="ib bag" [class.opening]="fly.volando()" [class.bump]="rebote()"
+              (click)="carrito.abierto.set(true)" [attr.aria-label]="'Abrir bolsa, ' + carrito.unidades() + ' productos'">
+        <app-icon name="bag" />
+        @if (carrito.unidades()) { <span class="badge">{{ carrito.unidades() }}</span> }
+      </button>
+    </div>
+  </div>
+  <form class="wrap search m only-m" role="search" (submit)="buscar($event, qm.value)">
+    <app-icon name="search" /><input #qm type="search" placeholder="Buscar perfume o marca" aria-label="Buscar perfume o marca">
+  </form>
+</header>
+
+@if (menu()) {
+  <div class="scrim" (click)="menu.set(false)"></div>
+  <aside class="mmenu" aria-label="Menú">
+    <button class="ib close" (click)="menu.set(false)" aria-label="Cerrar menú"><app-icon name="x" /></button>
+    @for (l of links; track l.path) { <a [routerLink]="l.path" (click)="menu.set(false)">{{ l.label }}</a> }
+    <a routerLink="/admin" (click)="menu.set(false)">Mi cuenta</a>
+  </aside>
+}
