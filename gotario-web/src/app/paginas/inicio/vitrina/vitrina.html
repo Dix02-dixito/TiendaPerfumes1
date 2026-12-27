@@ -1,29 +1,58 @@
 @if (lista().length >= 4) {
   <section class="vitrina" aria-label="La vitrina" aria-roledescription="carrusel">
     <div class="wrap vt-h">
-      <div><p class="eyebrow">La vitrina</p><h2>Los protagonistas de la semana</h2></div>
-      <div class="vt-nav">
+      <div>
+        <p class="eyebrow">La vitrina</p>
+        <h2>Los protagonistas de la semana</h2>
+      </div>
+      <div class="vt-nav only-d">
         <button type="button" (click)="flecha(-1)" aria-label="Perfume anterior">‹</button>
         <button type="button" (click)="flecha(1)" aria-label="Siguiente perfume">›</button>
       </div>
     </div>
 
-    <div class="vt-view" #view (mouseenter)="hover = true" (mouseleave)="hover = false"
-         (touchstart)="tIni($event)" (touchend)="tFin($event)">
-      <div class="vt-track" [class.anim]="animar()" [class.moving]="moviendo()"
-           [style.--iw.px]="iw()" [style.transform]="'translate3d(' + desplazamiento() + 'px,0,0)'">
+    <div
+      class="vt-view"
+      #view
+      (mouseenter)="hover = true"
+      (mouseleave)="hover = false"
+      (touchstart)="tIni($event)"
+      (touchend)="tFin($event)"
+    >
+      <div
+        class="vt-track"
+        [class.anim]="animar()"
+        [class.moving]="moviendo()"
+        [style.--iw.px]="iw()"
+        [style.transform]="'translate3d(' + desplazamiento() + 'px,0,0)'"
+      >
         @for (p of pista(); track $index; let k = $index) {
           @let copia = k < n() || k >= 2 * n();
-          <a class="vt-it" [class.on]="k === idx()" [attr.href]="'/perfume/' + p.id"
-             [attr.tabindex]="copia ? -1 : null" [attr.aria-hidden]="copia ? true : null"
-             [attr.aria-label]="p.marca.nombre + ' ' + p.nombre + ': ver detalle'" (click)="tocar($event, k, p)">
+          <a
+            class="vt-it"
+            [class.on]="k === idx()"
+            [attr.href]="'/perfume/' + p.id"
+            [attr.tabindex]="copia ? -1 : null"
+            [attr.aria-hidden]="copia ? true : null"
+            [attr.aria-label]="p.marca.nombre + ' ' + p.nombre + ': ver detalle'"
+            (click)="tocar($event, k, p)"
+          >
             <span class="vt-lamp"><i></i></span>
-            <span class="vt-niche"><img class="btl" [src]="tienda.imagen(p.imagenId)" [alt]="p.nombre" loading="lazy"></span>
+            <span class="vt-niche"
+              ><img
+                class="btl frasco"
+                appRecorte
+                [src]="tienda.imagen(p.imagenId)"
+                [alt]="p.nombre"
+                loading="lazy"
+            /></span>
             <span class="vt-plank"></span>
             <span class="vt-plate">
               <span class="vt-b">{{ p.marca.nombre }}</span>
               <b>{{ p.nombre }}</b>
-              @if (desde(p); as d) { <span class="vt-p">Desde {{ d.precio | money }} · {{ d.ml }} ml</span> }
+              @if (desde(p); as d) {
+                <span class="vt-p">Desde {{ d.precio | money }} · {{ d.ml }} ml</span>
+              }
             </span>
           </a>
         }
@@ -31,8 +60,10 @@
     </div>
 
     <p class="wrap vt-hint">
-      <span class="vt-pc">El perfume iluminado es el protagonista. Haz clic en cualquiera para ver su detalle.</span>
-      <span class="vt-mb">Desliza y toca el perfume iluminado para ver su detalle.</span>
+      <span class="only-d"
+        >El perfume iluminado es el protagonista. Haz clic en cualquiera para ver su detalle.</span
+      >
+      <span class="only-m">Desliza y toca el perfume iluminado para ver su detalle.</span>
     </p>
   </section>
 }

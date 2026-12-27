@@ -1,3 +1,60 @@
-em {
-  font-style: normal;
+:host {
+  display: block;
+  container-type: inline-size;
+}
+.sizes {
+  display: flex;
+  gap: 8px;
+  padding-top: 18px;
+  justify-content: inherit;
+}
+.chip {
+  position: relative;
+  min-width: 0;
+  width: 55px;
+  height: 32px;
+  padding: 7px 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.chip.out {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.best-tag {
+  top: -16px;
+  bottom: auto;
+  letter-spacing: 0;
+}
+@container (max-width:185px) {
+  .chip {
+    width: 45px;
+    height: 28px;
+    font-size: 12px;
+    padding: 0;
+  }
+  .sizes {
+    gap: 5px;
+  }
+}
+@media (max-width: 759px) {
+  .chip {
+    width: 45px;
+    height: 28px;
+    padding: 0;
+    font-size: 12px;
+  }
+  .sizes {
+    gap: 5px;
+  }
+}
+@media (pointer: coarse) {
+  .chip:after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
 }

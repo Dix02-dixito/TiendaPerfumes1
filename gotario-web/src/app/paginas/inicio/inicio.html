@@ -1,10 +1,11 @@
 @switch (estado()) {
-
   <!-- Cargando -->
   @case ('cargando') {
     <div class="skel hero-skel"></div>
-    <div class="wrap grid4" style="margin-top:48px">
-      @for (i of [1, 2, 3, 4]; track i) { <div class="skel" style="aspect-ratio:1"></div> }
+    <div class="wrap grid4 carga-inicio">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skel"></div>
+      }
     </div>
   }
 
@@ -19,9 +20,10 @@
 
   @default {
     @if (d(); as d) {
-
       <!-- Banner -->
-      @if (d.banner.length) { <app-hero [paneles]="d.banner" /> }
+      @if (d.banner.length) {
+        <app-hero [paneles]="d.banner" />
+      }
 
       <!-- La vitrina -->
       <app-vitrina [perfumes]="d.destacados" />
@@ -31,32 +33,75 @@
 
       <!-- Nuevos ingresos -->
       @if (principal(); as n) {
-        <section class="wrap sec" appReveal>
-          <div class="sec-head"><h2>Nuevos ingresos</h2><a routerLink="/catalogo">Ver catálogo</a></div>
+        <section class="wrap sec ingresos" appReveal>
+          <div class="sec-head">
+            <div>
+              <span class="eyebrow">Recién llegados</span>
+              <h2>Nuevos ingresos</h2>
+            </div>
+            <a routerLink="/catalogo" [queryParams]="{ orden: 'nuevos' }">Ver todos</a>
+          </div>
           <div class="news">
             <a class="lead" [routerLink]="['/perfume', n.producto.id]">
-              @if (tienePortada(n)) {
-                <span class="lead-ph"><img [src]="tienda.imagen(n.imagenId)" [alt]="n.producto.nombre"></span>
-              } @else {
-                <span class="lead-ph stone"><img [src]="tienda.imagen(n.producto.imagenId)" [alt]="n.producto.nombre"></span>
-              }
-              @if (n.favorito) { <span class="tag tag-acc fav">Favorito de los clientes</span> }
-              <span class="brand">{{ n.producto.marca.nombre }}</span>
-              <span class="lead-name">{{ n.producto.nombre }}</span>
-              @if (n.textoPortada) { <span class="muted">{{ n.textoPortada }}</span> }
+              <span class="escenario">
+                <span class="grupo">
+                  <img
+                    appRecorte
+                    [src]="tienda.imagen(n.producto.imagenId ?? n.imagenId)"
+                    [alt]="n.producto.nombre"
+                  />
+                  @if (decant(); as id) {
+                    <img
+                      appRecorte
+                      class="decant"
+                      [src]="tienda.imagen(id)"
+                      alt="Decant de 10 ml"
+                    />
+                  }
+                </span>
+              </span>
+              <span class="texto">
+                <span class="brand">{{ n.producto.marca.nombre }}</span>
+                <span class="lead-name">{{ n.producto.nombre }}</span>
+                <span class="muted">{{ n.textoPortada || n.producto.notas }}</span>
+                @let precio = precioDesde(n.producto);
+                <span class="small">{{
+                  precio === null ? 'Agotado' : 'Desde ' + (precio | money)
+                }}</span>
+              </span>
             </a>
             <div class="mini">
               @for (m of resto(); track m.producto.id) {
                 <a class="mini-card" [routerLink]="['/perfume', m.producto.id]">
-                  <span class="mini-ph"><img [src]="tienda.imagen(m.producto.imagenId)" [alt]="m.producto.nombre" loading="lazy"></span>
+                  <span class="foto-cuadrada">
+                    <img
+                      class="frasco"
+                      appRecorte
+                      [src]="tienda.imagen(m.producto.imagenId)"
+                      [alt]="m.producto.nombre"
+                      loading="lazy"
+                    />
+                    @if ($first) {
+                      <span class="fav">Favorito de los clientes</span>
+                    }
+                  </span>
                   <span class="brand">{{ m.producto.marca.nombre }}</span>
                   <span class="mini-name">{{ m.producto.nombre }}</span>
-                  @if (precioDesde(m.producto); as p) { <span class="small">Desde {{ p | money }}</span> }
+                  @let desde = precioDesde(m.producto);
+                  <span class="small muted">{{
+                    desde === null ? 'Agotado' : 'Desde ' + (desde | money)
+                  }}</span>
                 </a>
               }
             </div>
           </div>
         </section>
+      }
+      @if (!d.novedades.length && !d.packs.length && !d.destacados.length) {
+        <div class="estado">
+          <p>Aún no hay perfumes destacados.</p>
+          <a routerLink="/catalogo">Ver catálogo</a>
+        </div>
       }
 
       <!-- Beneficios -->
@@ -65,16 +110,24 @@
           <li><b>100% originales</b><span>Decantados del frasco auténtico</span></li>
           <li><b>Prueba antes del frasco</b><span>En 3, 5 o 10 ml</span></li>
           <li><b>Ideal para viajar</b><span>Atomizador de bolsillo</span></li>
-          <li><b>Envío gratis</b><span>En Lima desde {{ tienda.config().envioGratisDesde | money }}</span></li>
+          <li>
+            <b>Envío gratis</b
+            ><span>En Lima desde {{ tienda.config().envioGratisDesde | money }}</span>
+          </li>
         </ul>
       </section>
 
       <!-- Destacados: una sola fila de 4 -->
       @if (d.destacados.length) {
         <section class="wrap sec" appReveal>
-          <div class="sec-head"><h2>Perfumes destacados</h2><a routerLink="/catalogo">Ver todos</a></div>
+          <div class="sec-head">
+            <h2>Perfumes destacados</h2>
+            <a routerLink="/catalogo">Ver todos</a>
+          </div>
           <div class="grid4">
-            @for (p of d.destacados.slice(0, 4); track p.id) { <app-product-card [perfume]="p" /> }
+            @for (p of d.destacados.slice(0, 4); track p.id) {
+              <app-product-card [perfume]="p" />
+            }
           </div>
         </section>
       }
@@ -84,9 +137,22 @@
         <div class="sec-head"><h2>¿A qué quieres oler hoy?</h2></div>
         <div class="fams">
           @for (f of familias; track f.nombre) {
-            <a class="fam" [style.background]="f.color" [routerLink]="['/catalogo']" [queryParams]="{ estilo: f.nombre }">
-              <img [src]="f.img" alt="" loading="lazy" (error)="$any($event.target).hidden = true">
-              <span class="fam-txt"><b>{{ f.nombre }}</b><small>Descubrir →</small></span>
+            <a
+              class="fam"
+              [style.background]="f.color"
+              [routerLink]="['/catalogo']"
+              [queryParams]="{ cat: f.nombre }"
+            >
+              <img
+                [src]="f.img"
+                alt=""
+                loading="lazy"
+                (error)="$any($event.target).hidden = true"
+              />
+              <span class="fam-txt"
+                ><b>{{ f.nombre }}</b
+                ><small>Descubrir →</small></span
+              >
             </a>
           }
         </div>
@@ -108,9 +174,14 @@
       <!-- Packs -->
       @if (d.packs.length) {
         <section class="wrap sec" appReveal>
-          <div class="sec-head"><h2>Packs listos</h2><a routerLink="/promociones">Ver todas</a></div>
-          <div class="packs">
-            @for (p of d.packs.slice(0, 3); track p.id) { <app-pack-card [pack]="p" /> }
+          <div class="sec-head">
+            <h2>Packs de la casa</h2>
+            <a routerLink="/promociones">Ver todas</a>
+          </div>
+          <div class="rejilla-packs">
+            @for (p of d.packs.slice(0, 3); track p.id) {
+              <app-pack-card [pack]="p" />
+            }
           </div>
         </section>
       }

@@ -14,8 +14,8 @@
 }
 .grid4 {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 .brand {
   font-size: 11px;
@@ -28,88 +28,13 @@ a {
   color: inherit;
 }
 
-.news {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 24px;
-  align-items: start;
-}
-.lead {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.lead-ph {
-  display: block;
-  aspect-ratio: 1200/930;
-  border-radius: 22px;
-  overflow: hidden;
-  background: #f4f4f2;
-  margin-bottom: 12px;
-}
-.lead-ph img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.lead:hover .lead-ph img {
-  transform: scale(1.03);
-}
-.fav {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-}
-.lead-name {
-  font:
-    500 34px/1.05 'Cormorant Garamond',
-    Georgia,
-    serif;
-}
-.mini {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-.mini-card {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.mini-ph {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  border-radius: 18px;
-  background: #f4f4f2;
-  margin-bottom: 8px;
-}
-.mini-ph img {
-  max-height: 74%;
-  max-width: 58%;
-  object-fit: contain;
-  transition: transform 0.4s;
-}
-.mini-card:hover .mini-ph img {
-  transform: translateY(-5px);
-}
-.mini-name {
-  font:
-    500 20px/1.1 'Cormorant Garamond',
-    Georgia,
-    serif;
-}
-
 .perks,
 .svc {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
   border-block: 1px solid #e3e3e0;
   padding-block: 24px;
@@ -136,7 +61,7 @@ a {
 
 .fams {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 .fam {
@@ -205,21 +130,9 @@ a {
   border-color: #fff;
 }
 
-.packs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
-}
-
 @media (max-width: 759px) {
   .grid4 {
     grid-template-columns: 1fr 1fr;
-    gap: 14px 12px;
-  }
-  .news {
-    grid-template-columns: 1fr;
-  }
-  .mini {
     gap: 14px 12px;
   }
   .perks {
@@ -232,18 +145,6 @@ a {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
-  .packs {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 16px;
-    margin-inline: -20px;
-    padding-inline: 20px;
-  }
-  .packs app-pack-card {
-    flex: 0 0 82%;
-    scroll-snap-align: center;
-  }
 }
 .carga-inicio {
   margin-top: 48px;
@@ -251,6 +152,132 @@ a {
 .carga-inicio .skel {
   aspect-ratio: 1;
 }
-.mini-ph { overflow: hidden;
-  img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; scale: 1.25; }
+.sec-head h2 {
+  font-family: Inter, sans-serif;
+}
+.sec-head a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 13px;
+}
+.ingresos .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  display: block;
+  margin-bottom: 8px;
+}
+.news {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.lead {
+  background: #f4f4f2;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.escenario {
+  position: relative;
+  display: block;
+  aspect-ratio: 4/3.1;
+  background: url('/img/nuevos-fondo.webp') center/cover;
+}
+.grupo {
+  position: absolute;
+  inset: auto 0 30%;
+  height: 58%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4%;
+  filter: drop-shadow(0 22px 18px rgba(0, 0, 0, 0.22));
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.grupo img {
+  height: 100%;
+  width: auto;
+  max-width: 50%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.grupo .decant {
+  height: 52%;
+  max-width: 30%;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lead:hover .grupo {
+    transform: translateY(-6px);
+  }
+}
+.texto {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+  gap: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.brand {
+  font-size: 10px;
+}
+.lead-name,
+.mini-name {
+  font:
+    500 44px/1.03 'Cormorant Garamond',
+    Georgia,
+    serif;
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+.mini-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.foto-cuadrada {
+  margin-bottom: 5px;
+}
+.mini-name {
+  font-size: 22px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fav {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  max-width: calc(100% - 20px);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: #111;
+  color: white;
+  padding: 4px 7px;
+  border-radius: 3px;
+}
+@media (max-width: 759px) {
+  .news {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lead {
+    min-height: 450px;
+  }
+  .mini {
+    gap: 16px 12px;
+  }
+  .sec-head h2 {
+    font-size: clamp(22px, 6.6vw, 32px);
+  }
+  .grid4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

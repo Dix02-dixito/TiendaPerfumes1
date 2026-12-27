@@ -1,0 +1,40 @@
+<div class="wrap pagina">
+  <nav class="migas"><a routerLink="/">Inicio</a> / Promociones</nav>
+  <h1 class="titulo">Promociones</h1>
+  <p class="bajada">Tres perfumes, un precio especial.</p>
+  @if (error()) {
+    <div class="estado">
+      <p>No pudimos cargar las promociones.</p>
+      <button class="btn btn-ink" (click)="recargar.next()">Reintentar</button>
+    </div>
+  } @else if (packs(); as lista) {
+    @if (lista.length) {
+      <div class="rejilla-packs">
+        @for (p of lista; track p.id) {
+          <app-pack-card [pack]="p" />
+        }
+      </div>
+    } @else {
+      <div class="estado">
+        <p>Aún no hay promociones disponibles.</p>
+        <a routerLink="/catalogo">Ver catálogo</a>
+      </div>
+    }
+  } @else {
+    <div class="rejilla-packs" aria-label="Cargando promociones">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="skel"></div>
+      }
+    </div>
+  }
+  <section>
+    <h2>¿Prefieres elegir tú?</h2>
+    <div>
+      <p>
+        Mezcla tamaños y elige al menos tres perfumes diferentes. Aplicamos el mejor descuento
+        automáticamente.
+      </p>
+      <a class="btn" routerLink="/arma-tu-pack">Arma tu pack</a>
+    </div>
+  </section>
+</div>

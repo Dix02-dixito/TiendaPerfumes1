@@ -1,0 +1,347 @@
+@use 'tokens' as *;
+.foto-cuadrada {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $tile;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+}
+img.frasco {
+  max-width: 62%;
+  max-height: 74%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.2));
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a.foto-cuadrada:hover .frasco,
+  .mini-card:hover .frasco,
+  .vt-it:hover .frasco {
+    transform: translateY(-8px) scale(1.04);
+  }
+}
+.wrap.pagina {
+  padding-block: 32px 72px;
+  overflow-wrap: anywhere;
+}
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 13px;
+  gap: 8px;
+  color: $mut;
+  margin-bottom: 26px;
+  a {
+    text-decoration: none;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+.pagina .titulo {
+  font: 500 60px/1.07 $font-body;
+  letter-spacing: -0.01em;
+}
+.bajada {
+  color: $mut;
+  font-size: 16px;
+  margin: 12px 0 30px;
+}
+.estado {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 24px 0;
+}
+.estado h2 {
+  font-size: 36px;
+}
+.estado p {
+  margin: 0;
+  color: $mut;
+}
+.productos,
+.rejilla-packs,
+.relacionados {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.relacionados {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rejilla-packs {
+  gap: 20px;
+}
+.productos .skel,
+.rejilla-packs .skel {
+  aspect-ratio: 1/1.4;
+}
+.sello-pack,
+.mas-vendido,
+.rebaja {
+  background: $acc;
+  color: white;
+  letter-spacing: 0.1em;
+  font: 600 10px/1.1 $font-body;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 5px 9px;
+}
+.sello-pack {
+  position: absolute;
+  z-index: 3;
+  left: 14px;
+  top: 14px;
+}
+.mas-vendido {
+  position: absolute;
+  right: 12px;
+  top: -8px;
+  font-size: 9px;
+  letter-spacing: 0.035em;
+  border-radius: 3px;
+  white-space: nowrap;
+  padding: 3px 6px;
+}
+.rebaja {
+  font-size: 11px;
+  border-radius: 3px;
+}
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 48px;
+  padding-bottom: 40px;
+  align-items: start;
+}
+.ficha > .skel {
+  aspect-ratio: 1;
+  width: 100%;
+}
+.ficha h1 {
+  font: 500 56px/1.03 $font-display;
+  margin: 10px 0 8px;
+}
+.ficha .descripcion {
+  max-width: 416px;
+  color: #444;
+  font-size: 15px;
+  white-space: pre-line;
+}
+.beneficios {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 8px;
+  font-size: 13px;
+  margin: 24px 0;
+}
+.beneficios span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.beneficios app-icon {
+  flex: none;
+}
+.opcion {
+  position: relative;
+  cursor: pointer;
+  background: white;
+  color: $ink;
+  border: 1px solid $line;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.opcion.elegida {
+  border-color: $ink;
+  box-shadow: inset 0 0 0 1px $ink;
+}
+.radio {
+  border: 1px solid #999;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex: none;
+}
+.elegida .radio {
+  background: $ink;
+  border-color: $ink;
+  box-shadow: inset 0 0 0 4px white;
+}
+.opcion small,
+.ficha s,
+.nota,
+.limite {
+  color: $mut;
+  font-size: 12px;
+}
+.comprar-fila {
+  display: grid;
+  grid-template-columns: 114px 1fr;
+  gap: 10px;
+  margin: 20px 0 10px;
+}
+.cantidad {
+  height: 53px;
+  border: 1px solid $line;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cantidad button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 18px;
+  min-width: 40px;
+  height: 100%;
+}
+.cantidad button:disabled {
+  opacity: 0.35;
+}
+.ficha .btn-block {
+  min-height: 50px;
+}
+.recomendaciones {
+  margin: 26px 0;
+  font-size: 40px;
+}
+@media (min-width: 760px) and (max-width: 1000px) {
+  .productos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ficha {
+    gap: 24px;
+  }
+}
+@media (max-width: 759px) {
+  .pagina .titulo {
+    font-size: 36px;
+  }
+  .migas {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .migas a {
+    line-height: 40px;
+  }
+  .productos,
+  .relacionados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .rejilla-packs {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    margin-inline: -20px;
+    padding: 0 20px 10px;
+    scroll-padding: 20px;
+  }
+  .rejilla-packs > * {
+    flex: 0 0 74%;
+    scroll-snap-align: start;
+  }
+  .ficha {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .ficha h1,
+  .recomendaciones {
+    font-size: 38px;
+  }
+  .beneficios {
+    font-size: 12px;
+  }
+  .comprar-fila .btn {
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.confeti {
+  position: absolute;
+  pointer-events: none;
+  top: 24px;
+  left: 32px;
+  width: 4px;
+  height: 5px;
+  background: transparent;
+  opacity: 0;
+  animation: confeti 0.9s 0.25s ease-out;
+}
+@keyframes confeti {
+  0% {
+    opacity: 1;
+    transform: scale(0.1);
+    box-shadow:
+      22px 8px $acc,
+      -16px 4px $ink,
+      4px -16px $mut,
+      -20px -12px $acc,
+      12px -8px $ink;
+  }
+  60%,
+  100% {
+    box-shadow:
+      30px 8px $acc,
+      -26px 4px $ink,
+      4px -24px $mut,
+      -20px -22px $acc,
+      18px -18px $ink;
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-12px) rotate(80deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12px) rotate(150deg);
+  }
+}
+.recomendaciones {
+  font-family: $font-body;
+}
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Anton;
+  src: url('@fontsource/anton/files/anton-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}

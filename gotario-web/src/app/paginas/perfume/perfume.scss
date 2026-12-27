@@ -1,0 +1,99 @@
+.principal {
+  border-radius: 12px;
+}
+.principal img {
+  max-width: 74%;
+  max-height: 80%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.2));
+}
+.principal span {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.miniaturas {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  overflow-x: auto;
+}
+.miniaturas button {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  cursor: pointer;
+}
+.miniaturas [aria-pressed='true'] {
+  border-color: #111;
+}
+.marca {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.precio {
+  font-size: 28px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.opciones {
+  display: grid;
+  gap: 8px;
+}
+.opcion {
+  padding: 14px 16px;
+  height: 72px;
+  text-align: left;
+}
+b {
+  font-size: 15px;
+  font-weight: 600;
+}
+small,
+s {
+  display: block;
+  font-weight: 400;
+}
+.valor {
+  margin-left: auto;
+  text-align: right;
+  font-size: 16px;
+  font-weight: 600;
+}
+.agotado {
+  margin-top: 20px;
+}
+.notas {
+  border-top: 1px solid #e3e3e0;
+  margin-top: 22px;
+  padding-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  font-size: 13px;
+}
+.notas span {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 10px;
+  color: #6b6b6b;
+  margin-bottom: 4px;
+}
+@media (max-width: 759px) {
+  .notas {
+    grid-template-columns: 1fr;
+  }
+}

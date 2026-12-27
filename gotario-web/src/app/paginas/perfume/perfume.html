@@ -1,0 +1,166 @@
+<div class="wrap pagina">
+  <nav class="migas">
+    <a routerLink="/">Inicio</a> / <a routerLink="/catalogo">Catálogo</a>
+    @if (producto(); as p) {
+      /
+      <a routerLink="/catalogo" [queryParams]="{ marca: p.marca.nombre }">{{ p.marca.nombre }}</a> /
+      {{ p.nombre }}
+    }
+  </nav>
+  @switch (consulta.estado()) {
+    @case ('cargando') {
+      <div class="ficha" aria-label="Cargando perfume">
+        <div class="skel"></div>
+        <div class="skel"></div>
+      </div>
+    }
+    @case ('error') {
+      <div class="estado">
+        <p>No pudimos cargar el perfume.</p>
+        <button class="btn btn-ink" (click)="consulta.reintentar()">Reintentar</button>
+      </div>
+    }
+    @case ('retirado') {
+      <div class="estado">
+        <h2>Este perfume no está disponible</h2>
+        <a routerLink="/catalogo">Volver al catálogo</a>
+      </div>
+    }
+    @case ('listo') {
+      @if (producto(); as p) {
+        <div class="ficha">
+          <div>
+            <div class="foto-cuadrada principal">
+              @if (fotos()[indice()]; as f) {
+                <img #foto appRecorte [src]="tienda.imagen(f.id)" [alt]="f.alt" />
+                @if (f.decant) {
+                  <span>Así llega: decant de {{ ml() }} ml</span>
+                }
+              }
+            </div>
+            <div class="miniaturas">
+              @for (f of fotos(); track f.id; let i = $index) {
+                <button
+                  class="foto-cuadrada"
+                  [attr.aria-pressed]="indice() === i"
+                  (click)="indice.set(i)"
+                >
+                  <img class="frasco" appRecorte [src]="tienda.imagen(f.id)" [alt]="f.alt" />
+                </button>
+              }
+            </div>
+          </div>
+          <div>
+            <a class="marca" routerLink="/catalogo" [queryParams]="{ marca: p.marca.nombre }">{{
+              p.marca.nombre
+            }}</a>
+            <h1>{{ p.nombre }}</h1>
+            @if (actual(); as v) {
+              <div class="precio" aria-live="polite">
+                {{ v.precioFinal | money }}
+                @if (p.descuento) {
+                  <span class="rebaja">-{{ p.descuento }}%</span>
+                }
+              </div>
+            }
+            @if (!notas().length && p.notas) {
+              <p class="descripcion">{{ p.notas }}</p>
+            }
+            <div class="beneficios">
+              <span><app-icon name="drop" />Perfume original</span>
+              <span><app-icon name="bag" />Pruébalo antes del frasco</span>
+              <span><app-icon name="cart" />3, 5 y 10 ml, ideal para viajar</span>
+              <span
+                ><app-icon name="gift" />Envío gratis desde
+                {{ tienda.config().envioGratisDesde | money }}</span
+              >
+            </div>
+            <div class="opciones" role="group" aria-label="Presentación">
+              @for (o of opciones(); track o.ml) {
+                <button
+                  class="opcion"
+                  [class.elegida]="o.ml === ml()"
+                  [attr.aria-pressed]="o.ml === ml()"
+                  (click)="elegir(o.ml)"
+                >
+                  <span class="radio"></span
+                  ><span
+                    ><b>{{ o.ml }} ml</b>
+                    <small>{{
+                      o.stock > 0 ? (o.precioFinal / o.ml | money) + ' / ml' : 'Agotado'
+                    }}</small></span
+                  >
+                  <span class="valor"
+                    >{{ o.precioFinal | money }}
+                    @if (o.precio > o.precioFinal) {
+                      <s>{{ o.precio | money }}</s>
+                    }
+                  </span>
+                  @if (o.ml === destacado) {
+                    <span class="mas-vendido">Más vendido</span>
+                  }
+                </button>
+              }
+            </div>
+            @if (maximo()) {
+              <div class="comprar-fila">
+                <div class="cantidad">
+                  <button
+                    aria-label="Restar"
+                    [disabled]="cantidad() <= 1"
+                    (click)="cantidad.set(cantidad() - 1)"
+                  >
+                    −</button
+                  >{{ cantidad()
+                  }}<button
+                    aria-label="Sumar"
+                    [disabled]="cantidad() >= maximo()"
+                    (click)="cantidad.set(cantidad() + 1)"
+                  >
+                    +
+                  </button>
+                </div>
+                <button class="btn btn-ink" [disabled]="compra.busy()" (click)="enviar(false)">
+                  Agregar al carrito
+                </button>
+              </div>
+              @if (cantidad() >= maximo()) {
+                <p class="limite">Máximo disponible: {{ maximo() }}</p>
+              }
+              <button
+                class="btn btn-line btn-block"
+                [disabled]="compra.busy()"
+                (click)="enviar(true)"
+              >
+                Comprar ahora
+              </button>
+            } @else {
+              <button class="btn btn-ink btn-block agotado" disabled>
+                {{ actual()?.stock ? 'Máximo en tu bolsa' : 'Agotado en ' + ml() + ' ml' }}
+              </button>
+            }
+            <p class="nota">Decant de vidrio con atomizador, trasvasado del frasco original.</p>
+            @if (notas().length) {
+              <div class="notas">
+                @for (n of notas(); track $index) {
+                  <div>
+                    <span>{{ n.titulo }}</span
+                    >{{ n.texto }}
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+        @if (sugerencias().length) {
+          <h2 class="recomendaciones">También te puede gustar</h2>
+          <div class="relacionados">
+            @for (s of sugerencias(); track s.id) {
+              <app-product-card [perfume]="s" />
+            }
+          </div>
+        }
+      }
+    }
+  }
+</div>

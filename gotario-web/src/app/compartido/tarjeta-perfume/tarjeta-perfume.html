@@ -1,27 +1,59 @@
-<article class="card">
-  <a class="ph" [routerLink]="['/perfume', perfume().id]" [attr.aria-label]="'Ver ' + perfume().nombre">
-    <img #foto [src]="tienda.imagen(perfume().imagenId)" [alt]="perfume().marca.nombre + ' ' + perfume().nombre"
-         loading="lazy" [class.agotado]="!perfume().conStock">
-    @if (perfume().descuento) { <span class="tag tag-acc pin">-{{ perfume().descuento }}%</span> }
+@let item = perfume();
+@let p = pres();
+<article>
+  <a class="foto-cuadrada" [routerLink]="['/perfume', item.id]" [attr.aria-label]="item.nombre">
+    @if (src()) {
+      <img
+        #foto
+        class="frasco"
+        appRecorte
+        [src]="src()"
+        [alt]="item.nombre"
+        loading="lazy"
+        [class.agotado]="agotado()"
+      />
+    }
+    <span class="etiquetas">
+      @if (tienda.nuevos().has(item.id)) {
+        <span class="tag tag-acc">Nuevo</span>
+      }
+      @if (item.descuento > 0) {
+        <span class="tag tag-acc">-{{ item.descuento }}%</span>
+      }
+    </span>
   </a>
-  <div class="body">
-    <span class="brand">{{ perfume().marca.nombre }}</span>
-    <a class="name" [routerLink]="['/perfume', perfume().id]" [title]="perfume().nombre">{{ perfume().nombre }}</a>
-    <div class="price">
-      @if (pres(); as p) {
-        @if (p.precioFinal < p.precio) { <span class="now off">{{ p.precioFinal | money }}</span><s>{{ p.precio | money }}</s> }
-        @else { <span class="now">{{ p.precio | money }}</span> }
+  <div class="cuerpo">
+    <span class="marca">{{ item.marca.nombre }}</span>
+    <a class="nombre" [routerLink]="['/perfume', item.id]" [title]="item.nombre">{{
+      item.nombre
+    }}</a>
+    <div class="precio">
+      @if (p) {
+        <span [class.oferta]="p.precioFinal < p.precio">{{ p.precioFinal | money }}</span>
+        @if (p.precioFinal < p.precio) {
+          <s>{{ p.precio | money }}</s>
+        }
       }
     </div>
     <app-size-picker [opciones]="opciones()" [(ml)]="ml" />
-    <div class="buy">
-      @if (hayStock()) {
-        <button type="button" class="btn btn-line btn-sm btn-block btn-pill" [disabled]="enviando()" (click)="agregar()">
-          <app-icon name="bag" /><span class="only-d">Agregar al carrito</span><span class="only-m">Agregar</span>
+    <small aria-live="polite">
+      @if (!p?.stock) {
+        Agotado en {{ ml() }} ml
+      } @else if (p && p.stock <= 3) {
+        Quedan {{ p.stock }}
+      }
+    </small>
+    <div class="acciones">
+      @if (p && p.stock > 0) {
+        <button class="btn btn-line" [disabled]="compra.busy()" (click)="enviar(false)">
+          <app-icon name="bag" /><span class="only-d">Agregar al carrito</span
+          ><span class="only-m">Agregar</span>
         </button>
-        <button type="button" class="btn btn-ink btn-sm btn-block btn-pill" [disabled]="enviando()" (click)="comprar()">Comprar ahora</button>
+        <button class="btn btn-ink" [disabled]="compra.busy()" (click)="enviar(true)">
+          Comprar ahora
+        </button>
       } @else {
-        <button type="button" class="btn btn-line btn-sm btn-block btn-pill" disabled>Agotado en {{ ml() }} ml</button>
+        <button class="btn btn-line" disabled>Agotado en {{ ml() }} ml</button>
       }
     </div>
   </div>

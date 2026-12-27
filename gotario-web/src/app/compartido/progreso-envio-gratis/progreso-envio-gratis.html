@@ -1,11 +1,32 @@
-<div class="road" [class.done]="gratis()">
-  <p class="msg">
-    @if (gratis()) { ¡Listo! Tienes <b>envío gratis</b> en Lima }
-    @else { Te faltan <b>{{ falta() | money }}</b> para el envío gratis }
+<div [class.done]="gratis()">
+  <p aria-live="polite">
+    @if (gratis()) {
+      Tienes <b>envío gratis</b> en Lima.
+    } @else {
+      Te faltan <b>{{ falta() | money }}</b> para abrir el regalo: <b>envío gratis</b> en Lima.
+    }
   </p>
-  <div class="track" role="progressbar" [attr.aria-valuenow]="pct()" aria-valuemin="0" aria-valuemax="100">
-    <div class="fill" [style.width.%]="pct()"></div>
-    <span class="cart" [style.left.%]="pos()"><app-icon name="cart" /></span>
-    <span class="gift"><app-icon name="gift" /></span>
+  <div class="camino">
+    <div
+      class="riel"
+      role="progressbar"
+      aria-label="Camino al regalo"
+      [attr.aria-valuenow]="pct()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="relleno" [style.width.%]="pct()"></div>
+      <app-icon name="cart" class="carrito" [style.left.%]="pct()" />
+    </div>
+    <span class="regalo"
+      ><app-icon name="gift" />
+      @if (gratis()) {
+        <span class="confeti"></span>
+      }
+    </span>
   </div>
+  <div class="metas">
+    <span>S/ 0</span><span>{{ meta() | money }}</span>
+  </div>
+  <small>Se calcula con el total después de descuentos.</small>
 </div>

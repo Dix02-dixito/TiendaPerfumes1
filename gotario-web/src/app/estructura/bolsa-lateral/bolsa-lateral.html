@@ -1,59 +1,195 @@
-@if (carrito.abierto()) {
-  <div class="scrim" (click)="cerrar()"></div>
-  <aside class="drawer" role="dialog" aria-modal="true" aria-label="Tu bolsa">
-    <div class="top">
-      <h2>Tu bolsa <span>({{ r().cantidad }})</span></h2>
-      <button class="ib" (click)="cerrar()" aria-label="Cerrar"><app-icon name="x" /></button>
-    </div>
-
-    @if (filas().length) {
-      <div class="quick">
-        <span>Total <b>{{ r().total | money }}</b></span>
-        <button class="btn btn-ink btn-sm btn-pill" (click)="ir('/entrega')">Elegir envío</button>
+@if (visible()) {
+  @if (!completa()) {
+    <div class="fondo" (click)="cerrar()"></div>
+  }
+  <aside
+    #panel
+    tabindex="-1"
+    [class.completa]="completa()"
+    [attr.role]="completa() ? 'region' : 'dialog'"
+    [attr.aria-modal]="completa() ? null : true"
+    aria-label="Tu bolsa"
+  >
+    <header>
+      <h2>Tu bolsa ({{ r().cantidad }})</h2>
+      @if (!completa()) {
+        <button aria-label="Cerrar bolsa" (click)="cerrar()"><app-icon name="x" /></button>
+      }
+    </header>
+    @if (carrito.errorCarga()) {
+      <div class="estado">
+        <p>{{ carrito.errorCarga() }}</p>
+        <button class="btn btn-ink" (click)="reintentar()">Reintentar</button>
       </div>
-      <app-free-ship-road [porcentaje]="r().porcentaje" [falta]="r().falta" [gratis]="r().gratis" />
-
-      <ul class="lines" [class.busy]="carrito.cargando()">
-        @for (f of filas(); track f.clave) {
-          <li class="line">
-            <a class="ph" [class.pk]="f.esPack" [routerLink]="f.link" (click)="cerrar()">
-              @for (src of f.imgs; track $index) { <img [src]="src" alt=""> }
+    } @else if (filas().length) {
+      <div class="rapido">
+        <span
+          >Total<b>{{ r().total | money }}</b></span
+        >
+        <button class="btn btn-ink" [disabled]="bloqueado()" (click)="ir('/entrega')">
+          Elegir envío
+        </button>
+      </div>
+      <div class="cuerpo">
+        <app-free-ship-road
+          [porcentaje]="r().porcentaje"
+          [gratis]="r().gratis"
+          [falta]="r().falta"
+          [meta]="tienda.config().envioGratisDesde"
+        />
+        @if (problema()) {
+          <p class="alerta" role="alert">
+            Revisa las cantidades de tu bolsa. Hay productos sin stock suficiente.
+          </p>
+        }
+        @if (error()) {
+          <p class="alerta">
+            No pudimos verificar el stock. <button (click)="reintentar()">Reintentar</button>
+          </p>
+        }
+        @for (f of filas(); track f.id) {
+          <article [attr.data-nueva]="f.id === carrito.ultimaLinea() ? true : null">
+            @if (f.id === carrito.ultimaLinea()) {
+              <span class="confeti" aria-hidden="true"></span>
+            }
+            <a
+              class="foto-cuadrada"
+              [routerLink]="f.link"
+              (click)="cerrar()"
+              [attr.aria-label]="f.nombre"
+            >
+              @if (f.item.imagenId) {
+                <img class="frasco" appRecorte [src]="tienda.imagen(f.item.imagenId)" alt="" />
+              }
             </a>
-            <div class="info">
-              <a class="name" [routerLink]="f.link" (click)="cerrar()">{{ f.titulo }}</a>
-              <span class="sub">{{ f.sub }}</span>
-              <div class="row">
-                @if (f.esPack) {
-                  <button class="lnk" (click)="accion(f.lineaId, A.duplicar)"><app-icon name="copy" />Duplicar</button>
-                } @else {
-                  <div class="qty">
-                    <button (click)="accion(f.lineaId, A.restar)" aria-label="Menos"><app-icon name="minus" /></button>
-                    <span>{{ f.cantidad }}</span>
-                    <button (click)="accion(f.lineaId, A.sumar)" aria-label="Más"><app-icon name="plus" /></button>
+            <div>
+              <div class="linea">
+                <div>
+                  <a class="nombre" [routerLink]="f.link" (click)="cerrar()">{{ f.nombre }}</a>
+                  <div class="sub">{{ f.sub }}</div>
+                </div>
+                <div class="precio">
+                  {{ f.total | money }}
+                  @if (f.base > f.total) {
+                    <s>{{ f.base | money }}</s>
+                  }
+                </div>
+              </div>
+              @if (f.pack) {
+                @for (i of f.lineas; track i.lineaId) {
+                  <div class="sub">
+                    @if (i.cantidad > 1) {
+                      {{ i.cantidad }} ×
+                    }
+                    {{ i.nombre }} · {{ i.ml }} ml
                   </div>
                 }
-                <span class="price">@if (f.base > f.total) { <s>{{ f.base | money }}</s> }<b>{{ f.total | money }}</b></span>
+              }
+              <div class="acciones">
+                @if (f.pack) {
+                  <button
+                    [disabled]="carrito.cargando()"
+                    (click)="accion(f.item.lineaId, A.duplicar)"
+                  >
+                    <app-icon name="copy" />Duplicar pack
+                  </button>
+                } @else {
+                  <div class="cantidad">
+                    <button
+                      [disabled]="carrito.cargando() || f.item.cantidad <= 1"
+                      aria-label="Restar"
+                      (click)="accion(f.item.lineaId, A.restar)"
+                    >
+                      −
+                    </button>
+                    <span>{{ f.item.cantidad }}</span>
+                    <button
+                      [disabled]="carrito.cargando()"
+                      aria-label="Sumar"
+                      (click)="accion(f.item.lineaId, A.sumar)"
+                    >
+                      +
+                    </button>
+                  </div>
+                }
+                <button [disabled]="carrito.cargando()" (click)="accion(f.item.lineaId, A.quitar)">
+                  <app-icon name="trash" />{{ f.pack ? 'Retirar pack' : 'Quitar' }}
+                </button>
               </div>
+              @if (f.aviso) {
+                <span class="sin">{{ f.aviso }}</span>
+              }
             </div>
-            <button class="ib rm" (click)="accion(f.lineaId, A.quitar)" [attr.aria-label]="'Quitar ' + f.titulo"><app-icon name="trash" /></button>
-          </li>
+          </article>
         }
-      </ul>
-
-      <div class="foot">
-        <div class="sum"><span>Subtotal</span><span>{{ r().subtotal | money }}</span></div>
-        @if (r().ahorro) { <div class="sum save"><span>Ahorras</span><span>-{{ r().ahorro | money }}</span></div> }
-        <div class="sum tot"><span>Total</span><span>{{ r().total | money }}</span></div>
-        <button class="btn btn-ink btn-block btn-pill" (click)="ir('/entrega')">Elegir envío</button>
-        <button class="btn btn-line btn-block btn-pill" (click)="ir('/bolsa')">Ver bolsa completa</button>
+        <button class="vaciar" [disabled]="carrito.cargando()" (click)="vaciar()">
+          Vaciar bolsa
+        </button>
+        <ng-container [ngTemplateOutlet]="sugerencias" />
+      </div>
+      <footer>
+        <div class="linea"><span>Subtotal</span>{{ r().subtotal | money }}</div>
+        <div class="linea descuento">
+          <span>Descuentos</span>{{ r().ahorro ? '-' : '' }}{{ r().ahorro | money }}
+        </div>
+        <div class="linea">
+          <span>Envío</span>{{ r().gratis ? 'Gratis en Lima' : 'Se calcula en Entrega' }}
+        </div>
+        <div class="linea total"><span>Total</span>{{ r().total | money }}</div>
+        <div class="linea botones">
+          @if (!completa()) {
+            <button class="btn btn-line" (click)="ir('/carrito')">Ver bolsa completa</button>
+          }
+          <button class="btn btn-ink" [disabled]="bloqueado()" (click)="ir('/entrega')">
+            Elegir envío
+          </button>
+        </div>
+      </footer>
+    } @else if (carrito.cargando()) {
+      <div class="cuerpo" aria-label="Cargando bolsa">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="skel"></div>
+        }
       </div>
     } @else {
-      <div class="empty">
-        <app-icon name="bag" class="big" />
-        <h3>Tu bolsa está vacía</h3>
-        <p>Elige tu aroma en 3, 5 o 10 ml.</p>
-        <button class="btn btn-ink btn-pill" (click)="ir('/catalogo')">Ver catálogo</button>
+      <div class="cuerpo">
+        <div class="estado">
+          <app-icon class="grande" name="bag" />
+          <h2>Tu bolsa está vacía</h2>
+          <p>Empieza por los nuevos ingresos o arma un pack de tres.</p>
+          <a class="btn btn-ink" routerLink="/catalogo" (click)="cerrar()">Ver catálogo</a>
+        </div>
+        <ng-container [ngTemplateOutlet]="sugerencias" />
       </div>
     }
   </aside>
 }
+<ng-template #sugerencias>
+  @if (sugeridas().length) {
+    <h3>{{ carrito.vacio() ? 'Te pueden gustar' : 'Combina bien con tu bolsa' }}</h3>
+    @for (s of sugeridas(); track s.p.id) {
+      <div class="sugerencia">
+        <div class="foto-cuadrada">
+          <img
+            appRecorte
+            #mini
+            class="frasco"
+            [src]="tienda.imagen(s.p.imagenId)"
+            [alt]="s.p.nombre"
+          />
+        </div>
+        <div>
+          <b>{{ s.p.nombre }}</b>
+          <div class="sub">{{ s.v.ml }} ml · {{ s.v.precioFinal | money }}</div>
+        </div>
+        <button
+          [disabled]="carrito.cargando() || compra.busy()"
+          [attr.aria-label]="'Agregar ' + s.p.nombre"
+          (click)="compra.send('perfume', s.p.id, s.v.ml, 1, mini, false)"
+        >
+          +
+        </button>
+      </div>
+    }
+  }
+</ng-template>

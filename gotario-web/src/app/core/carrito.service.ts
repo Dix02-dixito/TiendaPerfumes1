@@ -2,13 +2,32 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, finalize, map, tap, throwError } from 'rxjs';
 import { API_URL } from './api.config';
-import { Perfume, ResumenCarrito, ResumenPack, VistaCarrito, VistaEntrega, EntregaFormulario } from './api.modelos';
+import {
+  Perfume,
+  ResumenCarrito,
+  ResumenPack,
+  VistaCarrito,
+  VistaEntrega,
+  EntregaFormulario,
+} from './api.modelos';
 
-
-
-/** AJUSTA: valores que acepta PATCH /api/carrito/lineas/{lineaId} */
-export const ACCION = { sumar: 'sumar', restar: 'restar', quitar: 'quitar', duplicar: 'duplicar' } as const;
-const VACIO: ResumenCarrito = { items: [], cantidad: 0, subtotal: 0, ahorro: 0, total: 0, gratis: false, falta: 149, porcentaje: 0 };
+// El servidor duplica un grupo completo al aumentar una de sus líneas.
+export const ACCION = {
+  sumar: 'aumentar',
+  restar: 'disminuir',
+  quitar: 'quitar',
+  duplicar: 'aumentar',
+} as const;
+const VACIO: ResumenCarrito = {
+  items: [],
+  cantidad: 0,
+  subtotal: 0,
+  ahorro: 0,
+  total: 0,
+  gratis: false,
+  falta: 149,
+  porcentaje: 0,
+};
 
 /** Saca el mensaje de error que envía tu backend ({ message: '…' }) */
 export const mensajeError = (e: HttpErrorResponse): string =>
@@ -27,52 +46,95 @@ export class CarritoService {
   readonly unidades = computed(() => this.resumen().cantidad);
   readonly vacio = computed(() => this.resumen().items.length === 0);
 
-  private guardar = (r: ResumenCarrito) => this.resumen.set({ ...VACIO, ...r, items: r.items ?? [] });
+  readonly errorCarga = signal('');
+  readonly ultimaLinea = signal('');
+  private guardar = (r: ResumenCarrito) =>
+    this.resumen.set({ ...VACIO, ...r, items: r.items ?? [] });
 
-  private run(obs: Observable<ResumenCarrito>): Observable<ResumenCarrito> {
+  private run(obs: Observable<ResumenCarrito>, marcarNueva = true): Observable<ResumenCarrito> {
     this.cargando.set(true);
     return obs.pipe(
-      tap(this.guardar),
+      tap((r) => {
+        const anteriores = this.resumen().items;
+        const nueva = r.items.find(
+          (i) => i.cantidad > (anteriores.find((a) => a.lineaId === i.lineaId)?.cantidad ?? 0),
+        );
+        if (marcarNueva && nueva) this.ultimaLinea.set(nueva.grupoPack || nueva.lineaId);
+        this.errorCarga.set('');
+        this.guardar(r);
+      }),
       catchError((e: HttpErrorResponse) => throwError(() => new Error(mensajeError(e)))),
       finalize(() => this.cargando.set(false)),
     );
   }
 
-cargar() {
+  cargar() {
+    this.errorCarga.set('');
     return this.run(
       this.http.get<VistaCarrito>(`${this.api}/carrito`).pipe(
-        tap(r => this.sugerencias.set(r.sugerencias ?? [])),
-        map(r => r.carrito),
+        tap({
+          // El controlador devuelve pares {producto, presentacion}.
+          next: (r) =>
+            this.sugerencias.set(
+              (r.sugerencias ?? []).map((s: Perfume | { producto: Perfume }) =>
+                'producto' in s ? s.producto : s,
+              ),
+            ),
+          error: (e) => this.errorCarga.set(mensajeError(e)),
+        }),
+        map((r) => r.carrito),
       ),
+      false,
     );
   }
 
   agregarProducto(productoId: number, ml: number, cantidad = 1) {
-    return this.run(this.http.post<ResumenCarrito>(`${this.api}/carrito/productos`, { productoId, ml, cantidad }));
+    return this.run(
+      this.http.post<ResumenCarrito>(`${this.api}/carrito/productos`, { productoId, ml, cantidad }),
+    );
   }
 
   agregarPromocion(packId: number, ml: number, cantidad = 1) {
-    return this.run(this.http.post<ResumenCarrito>(`${this.api}/carrito/promociones`, { packId, ml, cantidad }));
+    return this.run(
+      this.http.post<ResumenCarrito>(`${this.api}/carrito/promociones`, { packId, ml, cantidad }),
+    );
   }
 
   /** accion: el valor que acepte tu backend (sumar, restar, quitar, duplicar…) */
   editar(lineaId: string, accion: string) {
-    return this.run(this.http.patch<ResumenCarrito>(`${this.api}/carrito/lineas/${encodeURIComponent(lineaId)}`, { accion }));
+    return this.run(
+      this.http.patch<ResumenCarrito>(`${this.api}/carrito/lineas/${encodeURIComponent(lineaId)}`, {
+        accion,
+      }),
+    );
   }
 
-  vaciar() { return this.run(this.http.delete<ResumenCarrito>(`${this.api}/carrito`)); }
+  vaciar() {
+    return this.run(this.http.delete<ResumenCarrito>(`${this.api}/carrito`));
+  }
 
   /* Arma tu pack */
-  verPack() { return this.http.get<ResumenPack>(`${this.api}/pack-personalizado`); }
+  verPack() {
+    return this.http.get<ResumenPack>(`${this.api}/pack-personalizado`);
+  }
   elegirEnPack(productoId: number, ml: number) {
     return this.http.post<ResumenPack>(`${this.api}/pack-personalizado`, { productoId, ml });
   }
-  quitarDePack(productoId: number) { return this.http.delete<ResumenPack>(`${this.api}/pack-personalizado/${productoId}`); }
-  packAlCarrito() { return this.run(this.http.post<ResumenCarrito>(`${this.api}/pack-personalizado/carrito`, {})); }
+  quitarDePack(productoId: number) {
+    return this.http.delete<ResumenPack>(`${this.api}/pack-personalizado/${productoId}`);
+  }
+  packAlCarrito() {
+    return this.run(this.http.post<ResumenCarrito>(`${this.api}/pack-personalizado/carrito`, {}));
+  }
 
   /* Entrega */
-  opcionesEntrega() { return this.http.get<VistaEntrega>(`${this.api}/carrito/entrega`); }
+  opcionesEntrega() {
+    return this.http.get<VistaEntrega>(`${this.api}/carrito/entrega`);
+  }
   confirmarEntrega(datos: EntregaFormulario) {
-    return this.http.post<Record<string, string>>(`${this.api}/carrito/entrega`, { datos, totalVisto: this.resumen().total });
+    return this.http.post<Record<string, string>>(`${this.api}/carrito/entrega`, {
+      datos,
+      totalVisto: this.resumen().total,
+    });
   }
 }

@@ -1,0 +1,209 @@
+<div class="wrap pagina">
+  <nav class="migas">
+    <a routerLink="/">Inicio</a> / <a routerLink="/promociones">Promociones</a>
+    @if (pack(); as p) {
+      / {{ p.nombre }}
+    }
+  </nav>
+  @switch (consulta.estado()) {
+    @case ('cargando') {
+      <div class="ficha" aria-label="Cargando promoción">
+        <div class="skel"></div>
+        <div class="skel"></div>
+      </div>
+    }
+    @case ('error') {
+      <div class="estado">
+        <p>No pudimos cargar esta promoción.</p>
+        <button class="btn btn-ink" (click)="consulta.reintentar()">Reintentar</button>
+      </div>
+    }
+    @case ('retirado') {
+      <div class="estado">
+        <h2>Esta promoción ya terminó</h2>
+        <a routerLink="/promociones">Ver promociones</a>
+      </div>
+    }
+    @case ('listo') {
+      @if (pack(); as p) {
+        <div class="ficha">
+          <div class="galeria">
+            <div class="miniaturas">
+              @for (c of componentes(); track c.p.id; let i = $index) {
+                <button
+                  class="foto-cuadrada"
+                  [attr.aria-pressed]="indice() === i"
+                  (click)="seleccionar(i)"
+                >
+                  <img appRecorte class="frasco" [src]="c.src" [alt]="c.p.nombre" />
+                </button>
+              }
+            </div>
+            <div class="escena" [class.alterna]="ciclo() % 2 === 1">
+              @if (porcentaje()) {
+                <span class="sello-pack">Pack -{{ porcentaje() }}%</span>
+              }
+              @if (activa(); as a) {
+                <a [routerLink]="['/perfume', a.p.id]"
+                  ><img #foto appRecorte [src]="a.src" [alt]="a.p.nombre"
+                /></a>
+                <div class="leyenda">
+                  {{ a.p.marca.nombre }} · {{ a.p.nombre }}
+                  @if (componentes().length > 1) {
+                    <div class="progreso">
+                      <span (animationend)="seleccionar(indice() + 1)"></span>
+                    </div>
+                  }
+                </div>
+                @if (componentes().length > 1) {
+                  <button
+                    class="flecha anterior"
+                    aria-label="Perfume anterior"
+                    (click)="seleccionar(indice() - 1)"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    class="flecha siguiente"
+                    aria-label="Siguiente perfume"
+                    (click)="seleccionar(indice() + 1)"
+                  >
+                    ›
+                  </button>
+                }
+              }
+            </div>
+          </div>
+          <div>
+            <div class="encabezado">
+              <span>{{ p.etiqueta }}</span>
+              @if (porcentaje()) {
+                <span class="rebaja">Pack -{{ porcentaje() }}%</span>
+              }
+            </div>
+            <h1>{{ p.nombre }}</h1>
+            <p class="descripcion">{{ p.descripcion }}</p>
+            <h2>
+              Qué incluye
+              @if (ml()) {
+                (decants de {{ ml() }} ml)
+              }
+            </h2>
+            <div class="lista">
+              @for (c of componentes(); track c.p.id; let i = $index) {
+                <button [class.activa]="indice() === i" (click)="seleccionar(i)">
+                  <span class="foto-cuadrada"
+                    ><img appRecorte class="frasco" [src]="c.src" alt=""
+                  /></span>
+                  <span class="nombre"
+                    ><small>{{ c.p.marca.nombre }}</small
+                    >{{ c.p.nombre }}</span
+                  >
+                  <span class="unitario"
+                    ><b>{{ c.cantidad }} × {{ c.ml }} ml</b>
+                    @if (c.v && c.v.stock >= c.cantidad) {
+                      <small>{{ c.v.precioFinal | money }} suelto</small>
+                    } @else {
+                      <small class="sin">Agotado</small>
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+            <h2>Tamaño de cada decant</h2>
+            <div class="tamanos">
+              @for (v of opciones(); track v.ml) {
+                <button
+                  class="opcion"
+                  [class.elegida]="v.ml === ml()"
+                  [attr.aria-pressed]="v.ml === ml()"
+                  (click)="ml.set(v.ml)"
+                >
+                  @if (v.ml === destacado) {
+                    <span class="mas-vendido">Más vendido</span>
+                  }
+                  <span class="radio"></span><b>{{ v.ml ? v.ml + ' ml' : 'Mixto' }}</b>
+                  @if (v.stock > 0) {
+                    <small>Ahorras {{ v.base - v.total | money }}</small>
+                  } @else {
+                    <small class="sin">Agotado</small>
+                  }
+                  <s>{{ v.base | money }}</s><strong>{{ v.total | money }}</strong>
+                </button>
+              }
+            </div>
+            @if (maximo()) {
+              <div class="comprar-fila">
+                <div class="cantidad">
+                  <button
+                    aria-label="Restar"
+                    [disabled]="cantidad() <= 1"
+                    (click)="cantidad.set(cantidad() - 1)"
+                  >
+                    −</button
+                  >{{ cantidad()
+                  }}<button
+                    aria-label="Sumar"
+                    [disabled]="cantidad() >= maximo()"
+                    (click)="cantidad.set(cantidad() + 1)"
+                  >
+                    +
+                  </button>
+                </div>
+                <button
+                  class="btn btn-ink btn-pill"
+                  [disabled]="compra.busy()"
+                  (click)="enviar(false)"
+                >
+                  Agregar al carrito
+                </button>
+              </div>
+              @if (cantidad() >= maximo()) {
+                <p class="limite">Máximo disponible: {{ maximo() }}</p>
+              }
+              <button
+                class="btn btn-line btn-block btn-pill"
+                [disabled]="compra.busy()"
+                (click)="enviar(true)"
+              >
+                Comprar ahora ›
+              </button>
+            } @else {
+              <button class="btn btn-ink btn-block btn-pill agotado" disabled>
+                Agotado
+                @if (ml()) {
+                  en {{ ml() }} ml
+                }
+              </button>
+            }
+            <div class="beneficios">
+              <span><app-icon name="drop" />Perfumes originales</span
+              ><span><app-icon name="bag" />Decants con atomizador</span>
+              <span
+                ><app-icon name="gift" />Envío gratis desde
+                {{ tienda.config().envioGratisDesde | money }}</span
+              ><span><app-icon name="wa" />Coordinas tu entrega por WhatsApp</span>
+            </div>
+            <p class="nota">Descuento propio del pack. No se suma a otras ofertas.</p>
+          </div>
+        </div>
+        @if (consulta.datos()?.sugerencias; as otros) {
+          @if (otros.length) {
+            <div class="otros">
+              <div>
+                <span class="eyebrow">Sigue explorando</span>
+                <h2 class="recomendaciones">Otros packs que te pueden gustar</h2>
+              </div>
+              <a routerLink="/promociones">Ver todas</a>
+            </div>
+            <div class="rejilla-packs" [class.dos]="otros.length === 2">
+              @for (o of otros; track o.id) {
+                <app-pack-card [pack]="o" />
+              }
+            </div>
+          }
+        }
+      }
+    }
+  }
+</div>

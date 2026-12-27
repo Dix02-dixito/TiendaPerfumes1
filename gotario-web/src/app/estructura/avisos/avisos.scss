@@ -3,7 +3,8 @@
   left: 50%;
   bottom: 84px;
   transform: translateX(-50%);
-  z-index: 90;
+  z-index: 1101;
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   gap: 8px;

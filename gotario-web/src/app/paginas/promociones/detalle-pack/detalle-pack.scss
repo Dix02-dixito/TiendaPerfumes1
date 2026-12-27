@@ -1,0 +1,284 @@
+.galeria {
+  position: sticky;
+  top: 90px;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 14px;
+}
+.miniaturas {
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
+}
+button:not(.btn) {
+  cursor: pointer;
+  color: inherit;
+}
+.miniaturas button {
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+.miniaturas [aria-pressed='true'] {
+  border-color: #111;
+  box-shadow: inset 0 0 0 1px #111;
+}
+.escena {
+  position: relative;
+  aspect-ratio: 1/1.02;
+  background: radial-gradient(110% 80% at 50% 100%, #ecece9, #f6f6f4 62%);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.escena a {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.escena img {
+  width: auto;
+  height: auto;
+  max-height: 66%;
+  max-width: 56%;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 22px rgba(0, 0, 0, 0.22));
+  animation: entrar 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+// Alternar el nombre reinicia el ciclo sin desmontar el enlace que tiene el foco.
+@each $nombre in entrar, repetir {
+  @keyframes #{$nombre} {
+    from {
+      opacity: 0;
+      transform: translateX(30px) scale(0.96);
+    }
+  }
+}
+.alterna img {
+  animation-name: repetir;
+}
+.alterna .progreso span {
+  animation-name: reiniciar;
+}
+@keyframes reiniciar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+  transition: opacity 0.25s;
+  font-size: 24px;
+}
+.anterior {
+  left: 10px;
+}
+.siguiente {
+  right: 10px;
+}
+.escena:hover .flecha,
+.escena:focus-within .flecha {
+  opacity: 1;
+}
+.leyenda {
+  position: absolute;
+  bottom: 4%;
+  width: 100%;
+  padding-inline: 12px;
+  text-align: center;
+  pointer-events: none;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: #6b6b6b;
+  text-transform: uppercase;
+}
+.progreso {
+  width: 90px;
+  height: 2px;
+  margin: 10px auto 0;
+  background: #e3e3e0;
+}
+.progreso span {
+  display: block;
+  height: 100%;
+  background: #8a1c2c;
+  transform-origin: left;
+  animation: llenar 3s linear;
+}
+@keyframes llenar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (hover: hover) {
+  .galeria:hover .progreso span {
+    animation-play-state: paused;
+  }
+}
+.encabezado {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b6b6b;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.ficha h2 {
+  font:
+    600 13px/1.4 Inter,
+    sans-serif;
+  margin: 24px 0 12px;
+}
+.lista {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e3e3e0;
+}
+.lista button {
+  background: white;
+  border: 0;
+  text-align: left;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  min-height: 68px;
+}
+.lista button + button {
+  border-top: 1px solid #e3e3e0;
+}
+.lista button.activa {
+  background: #f7f7f5;
+}
+.lista .foto-cuadrada {
+  width: 44px;
+  height: 44px;
+  background: #f1f1ef;
+  border-radius: 8px;
+}
+.nombre {
+  font:
+    500 20px/1.05 'Cormorant Garamond',
+    Georgia,
+    serif;
+}
+small {
+  display: block;
+  color: #6b6b6b;
+  font:
+    400 12px/1.35 Inter,
+    sans-serif;
+}
+.nombre small {
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.unitario {
+  text-align: right;
+  font-size: 13px;
+}
+.sin {
+  color: #b42318 !important;
+}
+.tamanos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.opcion {
+  flex-direction: column;
+  gap: 3px;
+  padding: 16px 10px 12px;
+  font-size: 14px;
+}
+.mas-vendido {
+  right: 50%;
+  transform: translateX(50%);
+}
+.opcion s {
+  margin-top: auto;
+}
+.agotado {
+  margin-top: 20px;
+}
+.otros {
+  border-top: 1px solid #e3e3e0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 24px 0;
+  padding-top: 40px;
+}
+.otros a {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.recomendaciones {
+  margin: 6px 0 0;
+}
+.dos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 950px) {
+  .opcion {
+    padding-inline: 3px;
+  }
+  .opcion small {
+    font-size: 11px;
+  }
+}
+@media (hover: none) {
+  .flecha {
+    opacity: 1;
+  }
+}
+@media (max-width: 759px) {
+  .galeria {
+    position: static;
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .miniaturas {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .miniaturas button {
+    width: 62px;
+    height: 62px;
+  }
+  .flecha {
+    opacity: 1;
+    width: 34px;
+    height: 34px;
+  }
+  .flecha::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  .lista button {
+    gap: 9px;
+    padding-inline: 10px;
+  }
+  .mas-vendido {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}

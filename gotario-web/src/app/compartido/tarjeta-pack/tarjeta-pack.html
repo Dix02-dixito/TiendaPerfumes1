@@ -1,24 +1,53 @@
-<article class="pk">
-  <a class="ph" [routerLink]="['/promociones', pack().id]" [attr.aria-label]="'Ver ' + pack().nombre">
-    <span class="pill">Pack -{{ pack().descuento }}%</span>
-    <span class="trio">
-      @for (f of frascos(); track $index) {
-        <img [src]="f.src" [alt]="f.alt" loading="lazy" [class]="'b' + $index" #frasco>
+@let item = pack();
+@let v = variante();
+<a class="foto" [routerLink]="['/promociones', item.id]" [attr.aria-label]="item.nombre">
+  <span class="trio">
+    @for (f of frascos(); track $index) {
+      <span class="pieza">
+        @if (f.src) {
+          <img #frasco appRecorte [src]="f.src" [alt]="f.nombre" loading="lazy" />
+        }
+      </span>
+    }
+  </span>
+  @if (porcentaje()) {
+    <span class="sello-pack">Pack -{{ porcentaje() }}%</span>
+  }
+</a>
+<div class="cuerpo">
+  @if (item.etiqueta) {
+    <span class="etiqueta">{{ item.etiqueta }}</span>
+  }
+  <a class="nombre" [routerLink]="['/promociones', item.id]">{{ item.nombre }}</a>
+  @if (v) {
+    <div class="precio">
+      @if (v.ml) {
+        {{ v.ml }} ml
       }
-    </span>
-  </a>
-  <div class="body">
-    @if (pack().etiqueta) { <span class="eyebrow">{{ pack().etiqueta }}</span> }
-    <a class="name" [routerLink]="['/promociones', pack().id]">{{ pack().nombre }}</a>
-    @if (variante(); as v) {
-      <div class="price">@if (v.base > v.total) { <s>{{ v.base | money }}</s> }<b>{{ v.total | money }}</b></div>
-    }
+      @if (v.base > v.total) {
+        <s>{{ v.base | money }}</s>
+      }
+      <strong>{{ v.total | money }}</strong>
+    </div>
     <app-size-picker [opciones]="opciones()" [(ml)]="ml" />
-    @if ((variante()?.stock ?? 0) > 0) {
-      <button class="btn btn-ink btn-pill add" [disabled]="enviando()" (click)="agregar(false)"><app-icon name="plus" />Añadir al carrito</button>
-      <button class="now" [disabled]="enviando()" (click)="agregar(true)">Comprar ahora →</button>
-    } @else {
-      <button class="btn btn-line btn-pill add" disabled>Agotado en {{ ml() }} ml</button>
-    }
-  </div>
-</article>
+  }
+  @if (v && v.stock > 0) {
+    <button
+      class="btn btn-ink btn-pill btn-block"
+      [disabled]="compra.busy()"
+      (click)="enviar(false)"
+    >
+      + Añadir al carrito
+    </button>
+    <button class="comprar" [disabled]="compra.busy()" (click)="enviar(true)">
+      Comprar ahora <span>›</span>
+    </button>
+  } @else {
+    <button class="btn btn-ink btn-pill btn-block" disabled>
+      Agotado
+      @if (ml()) {
+        en {{ ml() }} ml
+      }
+    </button>
+  }
+</div>

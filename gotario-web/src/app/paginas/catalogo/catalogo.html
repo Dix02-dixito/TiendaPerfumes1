@@ -1,0 +1,149 @@
+@let f = filtros();
+<div class="wrap pagina">
+  <nav class="migas"><a routerLink="/">Inicio</a> / Catálogo</nav>
+  <h1 class="titulo">{{ f.cat.length === 1 ? f.cat[0] : 'Catálogo' }}</h1>
+  <p class="bajada">
+    Todos los precios son por decant: el perfume original en atomizador de 3, 5 o 10 ml.
+  </p>
+  <div class="tabs" #tabs>
+    @for (g of secciones; track g) {
+      <button [attr.aria-pressed]="f.g === g" (click)="cambiar('g', g)">{{ g }}</button>
+    }
+  </div>
+  <div class="catalogo">
+    <button
+      class="btn btn-line only-m"
+      [attr.aria-expanded]="abierto()"
+      aria-controls="filtros"
+      (click)="abierto.set(!abierto())"
+    >
+      Filtros
+    </button>
+    <aside id="filtros" [class.abierto]="abierto()">
+      <label class="grupo" for="buscar">Buscar</label>
+      <input
+        id="buscar"
+        class="input"
+        type="search"
+        [value]="f.q"
+        placeholder="Nombre, marca o nota"
+        (input)="escribir($any($event.target).value)"
+      />
+      <fieldset>
+        <legend class="grupo">Marca</legend>
+        <div class="marcas">
+          @for (m of marcas(); track m) {
+            <label
+              ><input
+                type="checkbox"
+                [checked]="f.marca.includes(m)"
+                (change)="alternar('marca', m)"
+              />{{ m }}</label
+            >
+          }
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="grupo">Familia</legend>
+        @for (c of familias; track c) {
+          <label
+            ><input type="checkbox" [checked]="f.cat.includes(c)" (change)="alternar('cat', c)" />{{
+              c
+            }}</label
+          >
+        }
+      </fieldset>
+      <fieldset>
+        <legend class="grupo">Mostrar</legend>
+        <label
+          ><input
+            type="checkbox"
+            [checked]="f.oferta"
+            (change)="cambiar('oferta', !f.oferta)"
+          />Solo ofertas</label
+        >
+        <label
+          ><input type="checkbox" [checked]="f.stock" (change)="cambiar('stock', !f.stock)" />Solo
+          con stock</label
+        >
+      </fieldset>
+      <button class="btn btn-line btn-block" (click)="limpiar()">Limpiar filtros</button>
+    </aside>
+    <section>
+      <div class="barra">
+        <span aria-live="polite">
+          @if (datos(); as d) {
+            {{ d.total }} {{ d.total === 1 ? 'perfume' : 'perfumes' }}
+            @if (d.paginas) {
+              · página {{ d.pagina }} de {{ d.paginas }}
+            }
+          }
+        </span>
+        <label
+          >Ordenar
+          <select (change)="cambiar('orden', $any($event.target).value)">
+            @for (o of ordenes; track o[0]) {
+              <option [value]="o[0]" [selected]="o[0] === f.orden">{{ o[1] }}</option>
+            }
+          </select></label
+        >
+      </div>
+      @if (error()) {
+        <div class="estado">
+          <p>No pudimos cargar el catálogo.</p>
+          <button class="btn btn-ink" (click)="reintentar()">Reintentar</button>
+        </div>
+      } @else if (datos(); as d) {
+        @if (d.items.length) {
+          <div class="productos">
+            @for (p of d.items; track p.id) {
+              <app-product-card [perfume]="p" />
+            }
+          </div>
+          @if (d.paginas > 1) {
+            <nav class="paginacion" aria-label="Páginas">
+              <button
+                [disabled]="d.pagina === 1"
+                aria-label="Anterior"
+                (click)="pagina(d.pagina - 1)"
+              >
+                ‹
+              </button>
+              @for (i of paginas(); track i) {
+                <button [attr.aria-current]="d.pagina === i ? 'page' : null" (click)="pagina(i)">
+                  {{ i }}
+                </button>
+              }
+              <button
+                [disabled]="d.pagina === d.paginas"
+                aria-label="Siguiente"
+                (click)="pagina(d.pagina + 1)"
+              >
+                ›
+              </button>
+            </nav>
+          }
+        } @else {
+          <div class="estado">
+            <h2>No encontramos perfumes</h2>
+            <p>
+              {{
+                f.q
+                  ? 'No hay resultados para «' + f.q + '». Prueba con otra búsqueda.'
+                  : 'Prueba con otra combinación de filtros.'
+              }}
+            </p>
+            <button class="btn btn-line" (click)="limpiar()">Limpiar filtros</button
+            ><a routerLink="/">Volver al inicio</a>
+          </div>
+        }
+      } @else {
+        <div class="productos" aria-label="Cargando perfumes">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="skel"></div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>
