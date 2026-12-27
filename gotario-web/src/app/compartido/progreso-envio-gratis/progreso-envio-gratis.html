@@ -1,32 +1,59 @@
 <div [class.done]="gratis()">
-  <p aria-live="polite">
+  <p aria-live="polite" aria-atomic="true">
     @if (gratis()) {
-      Tienes <b>envío gratis</b> en Lima.
+      <strong>¡Envío gratis desbloqueado!</strong> Tu pedido llega sin costo en Lima.
     } @else {
       Te faltan <b>{{ falta() | money }}</b> para abrir el regalo: <b>envío gratis</b> en Lima.
     }
   </p>
-  <div class="camino">
-    <div
-      class="riel"
-      role="progressbar"
-      aria-label="Camino al regalo"
-      [attr.aria-valuenow]="pct()"
-      aria-valuemin="0"
-      aria-valuemax="100"
-    >
-      <div class="relleno" [style.width.%]="pct()"></div>
-      <app-icon name="cart" class="carrito" [style.left.%]="pct()" />
+  <div
+    class="camino"
+    role="progressbar"
+    aria-label="Camino al regalo"
+    [attr.aria-valuenow]="pct()"
+    aria-valuemin="0"
+    aria-valuemax="100"
+  >
+    <div class="riel">
+      <div class="relleno" [style.--avance]="pct() + '%'">
+        <svg class="carrito" viewBox="0 0 36 30" aria-hidden="true">
+          <g
+            fill="none"
+            stroke="#111"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M2 4h5l5.2 17H29" />
+            <path d="M8.4 8H34l-4.4 10H11.5Z" fill="#111" />
+            <circle cx="14" cy="26" r="2.5" fill="white" />
+            <circle cx="27" cy="26" r="2.5" fill="white" />
+          </g>
+          <path d="M12 10h18l-2.4 6H14Z" fill="currentColor" />
+          <path d="M17 10l1 6m4-6v6m5-6-1 6" stroke="#111" stroke-width="1.8" />
+        </svg>
+      </div>
     </div>
-    <span class="regalo"
-      ><app-icon name="gift" />
-      @if (gratis()) {
-        <span class="confeti"></span>
-      }
-    </span>
+    <svg class="regalo" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="6" y="20" width="28" height="19" rx="1" />
+      <path class="cinta" d="M17 20h6v19h-6z" />
+      <g class="tapa">
+        <path
+          class="lazo"
+          d="M20 13C-1 13 15 0 20 13C25 0 41 13 20 13Z"
+          fill="none"
+          stroke="#8a1c2c"
+          stroke-width="2.5"
+        />
+        <rect x="4" y="13" width="32" height="8" rx="1.5" />
+        <path class="cinta" d="M17 13h6v8h-6z" />
+      </g>
+    </svg>
+    @if (gratis()) {
+      <span class="confeti" aria-hidden="true"></span>
+    }
   </div>
   <div class="metas">
     <span>S/ 0</span><span>{{ meta() | money }}</span>
   </div>
-  <small>Se calcula con el total después de descuentos.</small>
 </div>

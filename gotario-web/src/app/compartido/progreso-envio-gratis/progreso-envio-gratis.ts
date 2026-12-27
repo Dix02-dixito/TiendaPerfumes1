@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Icon } from '../icono/icono';
 import { MoneyPipe } from '../soles.pipe';
 
 @Component({
   selector: 'app-free-ship-road',
-  imports: [Icon, MoneyPipe],
+  imports: [MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './progreso-envio-gratis.html',
   styleUrl: './progreso-envio-gratis.scss',

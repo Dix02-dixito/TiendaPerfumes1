@@ -2,65 +2,142 @@
   display: block;
   padding-bottom: 12px;
   border-bottom: 1px solid #e3e3e0;
+  --lacre: #8a1c2c;
+  --viaje: 1.1s;
 }
+
 p {
-  font-size: 13px;
-  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  min-height: 2.8em;
+  margin: 0 0 9px;
 }
+
+b,
+strong {
+  font-weight: 600;
+}
+
+strong {
+  color: var(--lacre);
+}
+
 .camino {
   height: 46px;
   position: relative;
+  color: var(--lacre);
 }
+
 .riel {
   position: absolute;
-  bottom: 6px;
-  left: 16px;
-  right: 52px;
+  inset: auto 32px 6px 0;
   height: 6px;
-  border-radius: 4px;
   background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(0, 0, 0, 0.08) 10px 14px)
     #f4f4f2;
 }
+
+// El carrito viaja con el borde del relleno en ambos sentidos.
 .relleno {
-  background: #8a1c2c;
+  position: relative;
   height: 100%;
-  border-radius: inherit;
-  transition: width 1.1s;
+  width: var(--avance);
+  background: currentColor;
+  transition: width var(--viaje) cubic-bezier(0.25, 0.65, 0.3, 1);
 }
+
 .carrito {
   position: absolute;
-  bottom: 5px;
-  transform: translateX(-50%);
+  bottom: 100%;
+  left: max(0px, 100% - 43px);
   width: 36px;
   height: 30px;
-  transition: left 1.1s;
 }
+
 .regalo {
   position: absolute;
-  right: 0;
   bottom: 0;
-}
-.regalo app-icon {
+  right: -4px;
   width: 40px;
   height: 40px;
-  display: block;
+  overflow: visible;
+  fill: #111;
 }
-.done .regalo ::ng-deep .lid {
-  transform: translate(-2px, -4px) rotate(-12deg);
-  transform-origin: center;
-  transition: transform 0.35s 1.05s;
+
+.cinta {
+  fill: var(--lacre);
 }
-.done .confeti {
-  animation-delay: 1.1s;
-  left: 50%;
+
+.tapa {
+  transform-origin: 20px 17px;
+  transition: transform 0.25s ease-out;
 }
+
+.regalo,
+.cinta {
+  transition: fill 0.2s;
+}
+
+.lazo {
+  transition: opacity 0.15s;
+}
+
+.done {
+  .regalo {
+    fill: currentColor;
+  }
+
+  .cinta {
+    fill: white;
+  }
+
+  .lazo {
+    opacity: 0;
+  }
+
+  .tapa {
+    transform: translate(-3px, -13px) rotate(-20deg);
+    transition-duration: 0.45s;
+    transition-timing-function: cubic-bezier(0.2, 1.45, 0.45, 1);
+  }
+
+  .regalo,
+  .tapa,
+  .cinta,
+  .lazo {
+    transition-delay: var(--viaje);
+  }
+
+  .confeti {
+    left: auto;
+    right: 15px;
+    top: 22px;
+    animation-delay: var(--viaje);
+  }
+}
+
+// También se anima cuando la bolsa se abre con productos ya añadidos.
+@starting-style {
+  .relleno {
+    width: 0;
+  }
+  .done .regalo {
+    fill: #111;
+  }
+  .done .cinta {
+    fill: var(--lacre);
+  }
+  .done .lazo {
+    opacity: 1;
+  }
+  .done .tapa {
+    transform: none;
+  }
+}
+
 .metas {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
-  color: #6b6b6b;
-}
-small {
+  margin-top: 4px;
   font-size: 12px;
   color: #6b6b6b;
 }
