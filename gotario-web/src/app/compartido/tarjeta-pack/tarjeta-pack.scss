@@ -110,3 +110,11 @@ app-size-picker ::ng-deep .sizes {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Trío superpuesto: el del centro adelante y más alto */
+.ph { padding-bottom: 0; }
+.trio { position: absolute; inset: 12% 5% 7%; display: block; width: auto; height: auto; }
+.trio img { position: absolute; bottom: 0; width: 48%; max-width: none; height: 86%; margin: 0;
+  object-fit: contain; object-position: bottom; }
+.trio .b0 { left: 3%; transform: rotate(-6deg); }
+.trio .b1 { left: 26%; height: 100%; z-index: 1; transform: none; }
+.trio .b2 { left: auto; right: 3%; transform: rotate(6deg); }

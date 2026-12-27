@@ -1,32 +1,41 @@
-<section class="hero" (pointermove)="mover($event)" (pointerleave)="centrar()"
-         [style.--px]="px()" [style.--py]="py()">
+<section class="hero" (pointermove)="mover($event)" (pointerleave)="centrar()" [style.--px]="px()" [style.--py]="py()">
   <!-- @for con un solo elemento: reinicia la animación de entrada al cambiar de panel -->
   @for (b of [actual()]; track b.id) {
-    <h1 class="word" [style.font-size.vw]="tamano()">{{ b.titulo }}</h1>
+    @let p = perfume(b);
+    <h1 class="word" [style.font-size.vw]="tamano()">{{ b.titulo || p?.nombre }}</h1>
     <img class="ruinas" src="img/banner-ruinas.png" alt="" aria-hidden="true" (error)="$any($event.target).hidden = true">
-    <picture class="frasco">
-      @if (b.imagenMovilId) { <source media="(max-width: 759px)" [srcset]="tienda.imagen(b.imagenMovilId)"> }
-      <img #frasco [src]="tienda.imagen(b.imagenId)" [alt]="b.descripcion || b.titulo">
-    </picture>
 
-    <div class="info wrap">
-      @if (b.etiqueta) { <p class="eyebrow">{{ b.etiqueta }}</p> }
-      @if (b.productoId && b.productoActivo) {
-        <div class="acts">
-          <a class="btn btn-ink btn-pill" [routerLink]="['/perfume', b.productoId]">{{ b.textoEnlace || 'Ver perfume' }}</a>
-          <button class="btn btn-pill white" [disabled]="enviando()" (click)="agregar(b.productoId)">Agregar al carrito</button>
-        </div>
-        <p class="hint">Decant de {{ destacado }} ml · el más vendido</p>
+    <a class="frasco" [routerLink]="b.productoId ? ['/perfume', b.productoId] : null" [attr.aria-label]="'Ver ' + (p?.nombre || b.titulo)">
+      <img #frasco appRecorte [src]="frascoSrc(b)" [alt]="b.descripcion || p?.nombre || b.titulo">
+    </a>
+
+    <!-- Izquierda: marca, precio y botones -->
+    <div class="lado">
+      @if (b.etiqueta || p) { <span class="caja tag">{{ b.etiqueta || p?.marca?.nombre }}</span> }
+      @if (p) {
+        @if (precio5(p); as pr) { <span class="caja precio">{{ destacado }} ml <b>{{ pr | money }}</b></span> }
+        @else { <span class="caja precio">{{ destacado }} ml <b>Agotado</b></span> }
+      }
+      @if (b.productoId) {
+        <a class="btn b1" [routerLink]="['/perfume', b.productoId]">{{ b.textoEnlace || 'Ver perfume' }}</a>
+        <button type="button" class="btn b2" [disabled]="enviando() || (p && !precio5(p))" (click)="agregar(b.productoId)">Agregar al carrito</button>
       }
     </div>
+
+    <!-- Derecha: notas -->
+    @if (notas(p).length) {
+      <div class="notas" aria-label="Notas">
+        @for (n of notas(p); track n) { <span>{{ n }}</span> }
+      </div>
+    }
   }
 
-  @if (paneles().length > 1) {
+  @if (ordenados().length > 1) {
     <div class="dots">
-      @for (p of paneles(); track p.id; let i = $index) {
-        <button [class.on]="i === idx()" (click)="ir(i)" [attr.aria-label]="'Ver campaña ' + (i + 1)"></button>
+      @for (o of ordenados(); track o.id; let i = $index) {
+        <button type="button" [class.on]="i === idx()" (click)="ir(i)" [attr.aria-label]="'Ver campaña ' + (i + 1)"></button>
       }
     </div>
   }
-  @if (pedirPermiso()) { <button class="tilt" (click)="activarInclinacion()">Inclina tu celular ✦</button> }
+  @if (pedirPermiso()) { <button type="button" class="tilt" (click)="activarInclinacion()">Inclina tu celular ✦</button> }
 </section>

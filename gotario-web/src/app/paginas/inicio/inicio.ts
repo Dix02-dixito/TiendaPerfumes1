@@ -5,19 +5,21 @@ import { Inicio, MarcaDto, Novedad, Perfume } from '../../core/api.modelos';
 import { TiendaService } from '../../core/tienda.service';
 import { Hero } from './banner/banner';
 import { BrandMarquee } from './carrusel-marcas/carrusel-marcas';
+import { Vitrina } from './vitrina/vitrina';
 import { ProductCard } from '../../compartido/tarjeta-perfume/tarjeta-perfume';
 import { PackCard } from '../../compartido/tarjeta-pack/tarjeta-pack';
 import { MoneyPipe } from '../../compartido/soles.pipe';
 import { Reveal } from '../../compartido/aparecer';
 
-/** AJUSTA: parámetro del catálogo para la familia olfativa (tu API acepta ocasion y estilo) */
+/** Familias olfativas del Inicio (fotos en public/img/familias/) */
 const FAMILIAS = [
-  { nombre: 'Verano', img: 'img/familias/verano.jpg', color: '#DCE6E4' },
-  { nombre: 'Invierno', img: 'img/familias/invierno.jpg', color: '#D9D9DC' },
-  { nombre: 'Dulce', img: 'img/familias/dulce.jpg', color: '#EFE4D6' },
-  { nombre: 'Amaderado', img: 'img/familias/amaderado.jpg', color: '#DCD3C8' },
+  { nombre: 'Verano', img: 'img/familias/verano.webp', color: '#DCE6E4' },
+  { nombre: 'Invierno', img: 'img/familias/invierno.webp', color: '#D9D9DC' },
+  { nombre: 'Dulce', img: 'img/familias/dulce.webp', color: '#EFE4D6' },
+  { nombre: 'Amaderado', img: 'img/familias/amaderado.webp', color: '#DCD3C8' },
 ];
 
+/** Precio más bajo entre los tamaños con stock */
 const desde = (p: Perfume) => {
   const precios = p.presentaciones.filter(x => x.stock > 0).map(x => x.precioFinal);
   return precios.length ? Math.min(...precios) : null;
@@ -25,7 +27,7 @@ const desde = (p: Perfume) => {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Hero, BrandMarquee, ProductCard, PackCard, MoneyPipe, Reveal],
+  imports: [RouterLink, Hero, BrandMarquee, Vitrina, ProductCard, PackCard, MoneyPipe, Reveal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
@@ -38,9 +40,17 @@ export class Home implements OnInit {
   readonly marcas = signal<MarcaDto[]>([]);
   readonly estado = signal<'cargando' | 'listo' | 'error'>('cargando');
 
-  private novedades = computed<Novedad[]>(() => [...(this.d()?.novedades ?? [])].sort((a, b) => a.posicion - b.posicion));
+  private novedades = computed<Novedad[]>(() =>
+    [...(this.d()?.novedades ?? [])].sort((a, b) => a.posicion - b.posicion));
   readonly principal = computed(() => this.novedades().find(n => n.favorito) ?? this.novedades()[0]);
-  readonly resto = computed(() => this.novedades().filter(n => n !== this.principal()).slice(0, 4));
+/** 4 tarjetas siempre: si faltan nuevos ingresos, completa con destacados */
+  readonly resto = computed(() => {
+    const p = this.principal();
+    const nov = this.novedades().filter(n => n !== p).map(n => ({ producto: n.producto }));
+    const usados = new Set([p?.producto.id, ...nov.map(x => x.producto.id)]);
+    const extra = (this.d()?.destacados ?? []).filter(x => !usados.has(x.id)).map(x => ({ producto: x }));
+    return [...nov, ...extra].slice(0, 4);
+  });
 
   ngOnInit() { this.cargar(); }
 
@@ -56,4 +66,7 @@ export class Home implements OnInit {
   }
 
   precioDesde(p: Perfume) { return desde(p); }
+
+  /** Hay portada propia si su imagen es distinta de la foto del frasco */
+  tienePortada(n: Novedad) { return !!n.imagenId && n.imagenId !== n.producto.imagenId; }
 }
