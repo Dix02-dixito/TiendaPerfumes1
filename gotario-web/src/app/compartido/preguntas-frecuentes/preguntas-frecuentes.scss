@@ -1,0 +1,64 @@
+:host {
+  display: block;
+}
+details {
+  background: #fff;
+  border: 1px solid #e3e3e0;
+  border-radius: 4px;
+  padding: 0 18px;
+  margin-bottom: 8px;
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  padding: 16px 0;
+  font-size: 16px;
+  font-weight: 700;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+details[open] app-icon {
+  transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  app-icon {
+    transition: transform 0.2s ease;
+  }
+}
+h2 {
+  margin: 28px 0 10px;
+  font-size: 28px;
+}
+p {
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+details p {
+  color: #6b6b6b;
+}
+.error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #b42318;
+  background: #fdecea;
+  padding: 12px 14px;
+  font-size: 14px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+.skel {
+  height: 48px;
+  margin-bottom: 16px;
+  border-radius: 2px;
+}
+.importe {
+  white-space: nowrap;
+}

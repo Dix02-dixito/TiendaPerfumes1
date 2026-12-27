@@ -1,0 +1,25 @@
+<div class="wrap pagina">
+  <nav class="migas" aria-label="Migas de pan"><a routerLink="/">Inicio</a> / Contacto</nav>
+  <h1 class="titulo">Hablemos de perfumes</h1>
+  <p class="bajada">Respondemos de lunes a sábado, de 9 a. m. a 8 p. m.</p>
+  <div class="canales">
+    <section>
+      <app-icon name="wa" aria-hidden="true" />
+      <h2>WhatsApp</h2>
+      <span class="muted">{{ contacto.telefono }}</span>
+      <a class="btn btn-wa" [href]="contacto.whatsapp" target="_blank" rel="noopener noreferrer"
+        >Escribir por WhatsApp</a
+      >
+    </section>
+    <section>
+      <app-icon name="mail" aria-hidden="true" />
+      <h2>Correo</h2>
+      <span class="muted">{{ contacto.correo }}</span>
+      <a class="btn btn-line" [href]="contacto.mailto">Enviar correo</a>
+    </section>
+  </div>
+  <section aria-labelledby="faq">
+    <h2 id="faq" tabindex="-1">Preguntas frecuentes</h2>
+    <app-faq />
+  </section>
+</div>

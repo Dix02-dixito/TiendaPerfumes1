@@ -1,0 +1,154 @@
+<div class="wrap pagina">
+  <nav aria-label="Migas de pan" class="migas"><a routerLink="/">Inicio</a> / {{ titulo() }}</nav>
+  <h1 class="titulo">{{ titulo() }}</h1>
+  <span class="aviso">Texto de prueba, revisar con asesoría legal</span>
+  <article>
+    @switch (tipo()) {
+      @case ('faq') {
+        <app-faq [documento]="true" />
+      }
+      @case ('terminos') {
+        <h2>Qué compras</h2>
+        <p>
+          En Gotario compras decants de perfumes originales en atomizadores de vidrio de 3, 5 o 10
+          ml. Las imágenes del frasco original te ayudan a identificar la fragancia. Recibirás la
+          cantidad que elijas en la presentación indicada.
+        </p>
+        <h2>Precios y disponibilidad</h2>
+        <p>
+          Mostramos los precios en soles. Revisa las presentaciones, cantidades y descuentos en tu
+          bolsa. Al confirmar por WhatsApp, el vendedor verifica las existencias y el costo de envío
+          antes de coordinar el pago.
+        </p>
+        <h2>Cómo confirmas tu pedido</h2>
+        <p>
+          Elige una <a routerLink="/info/envios">modalidad de entrega</a> y revisa el mensaje antes
+          de enviarlo. Abrir WhatsApp no registra la venta ni genera un cobro. El stock se confirma
+          con el vendedor. El pago se coordina por Yape, Plin o transferencia al BCP.
+        </p>
+        <h2>Si necesitas ayuda</h2>
+        <p>
+          Consulta las condiciones de <a routerLink="/info/cambios">cambios</a> y
+          <a routerLink="/info/devoluciones">devoluciones</a> o
+          <a routerLink="/contacto">escríbenos</a> si tienes alguna duda.
+        </p>
+      }
+      @case ('privacidad') {
+        <h2>Datos que utilizamos</h2>
+        <p>
+          En Gotario tratamos tus datos personales conforme a la Ley N.° 29733, Ley de Protección de
+          Datos Personales. Solicitamos tu nombre y celular para coordinar el pedido. Según la
+          modalidad elegida, también pedimos la dirección y referencia, el punto de entrega o el DNI
+          y la agencia de Shalom.
+        </p>
+        <h2>Para qué los usamos</h2>
+        <p>
+          Usamos estos datos para atender tu consulta, confirmar la disponibilidad y coordinar el
+          pago y la entrega. Cuando eliges un transporte externo, compartimos con el operador los
+          datos necesarios para realizar el envío.
+        </p>
+        <h2>WhatsApp y datos del navegador</h2>
+        <p>
+          Al abrir WhatsApp, el enlace incluye el resumen del pedido y los datos de entrega. Revisa
+          el mensaje antes de enviarlo. WhatsApp trata la información de acuerdo con su propia
+          política de privacidad.
+        </p>
+        <p>
+          La tienda usa una cookie de sesión para conservar la bolsa. Si armas un pack, el navegador
+          también guarda los identificadores de los perfumes y sus tamaños para recuperar la
+          selección.
+        </p>
+        <h2>Tus derechos</h2>
+        <p>
+          Puedes solicitar el acceso, la rectificación o la cancelación de tus datos, o manifestar
+          tu oposición a su tratamiento. Escribe a
+          <a [href]="contacto.mailto">{{ contacto.correo }}</a> e indica qué solicitud deseas
+          realizar.
+        </p>
+      }
+      @case ('envios') {
+        <h2>Delivery Lima</h2>
+        @switch (tienda.estadoConfig()) {
+          @case ('cargando') {
+            <div class="skel" role="status" aria-label="Cargando condiciones de envío"></div>
+          }
+          @case ('error') {
+            <div class="error" role="alert">
+              No pudimos consultar el monto de envío gratis.
+              <button type="button" class="btn btn-line" (click)="reintentar()">Reintentar</button>
+            </div>
+          }
+          @case ('listo') {
+            <p>
+              El envío en Lima es gratis desde
+              <span class="importe">{{ tienda.config().envioGratisDesde | money }}</span>. Se toma
+              en cuenta el total de productos después de aplicar los descuentos. Si el total es
+              menor, el vendedor te confirmará la tarifa por WhatsApp antes del pago.
+            </p>
+          }
+        }
+        <p>
+          Indica la dirección y el distrito. Si tu dirección es difícil de ubicar, añade una
+          referencia para el repartidor.
+        </p>
+        <h2>Contra entrega</h2>
+        <p>
+          Elige uno de los puntos activos en Lima y coordina el horario con el vendedor. Pagas al
+          recoger tu pedido. Si no hay puntos disponibles, elige otra modalidad en Entrega.
+        </p>
+        <h2>Shalom para provincias</h2>
+        <p>
+          Escribe tu nombre como figura en tu DNI, el número de documento, tu celular y la sede y
+          ciudad de recojo. El beneficio de envío gratis en Lima no aplica a Shalom. Confirma la
+          tarifa de agencia con el vendedor antes de pagar.
+        </p>
+        <h2>Seguimiento</h2>
+        <p>
+          Para consultar el estado de tu envío, <a routerLink="/contacto">contáctanos</a> con el
+          nombre de quien hizo el pedido y la fecha de compra.
+        </p>
+      }
+      @case ('cambios') {
+        <h2>Antes de la entrega</h2>
+        <p>
+          Si aún estás eligiendo, modifica la cantidad en <a routerLink="/carrito">tu bolsa</a>.
+          Para cambiar el tamaño, retira el decant y agrega la presentación que prefieras. Si ya
+          enviaste el pedido por WhatsApp, avisa al vendedor para revisar si aún se puede modificar.
+        </p>
+        <h2>Si recibiste otro producto</h2>
+        <p>
+          Compara el nombre, el tamaño y la cantidad de los decants con el pedido confirmado. Si hay
+          una diferencia, conserva el producto y su empaque y
+          <a routerLink="/contacto">escríbenos</a>. Una foto de la etiqueta nos ayudará a
+          identificar el perfume.
+        </p>
+        <h2>Cómo coordinamos el cambio</h2>
+        <p>
+          Revisaremos el caso contigo y confirmaremos la disponibilidad del reemplazo. Si
+          corresponde una <a routerLink="/info/devoluciones">devolución</a>, te indicaremos cómo
+          realizarla.
+        </p>
+      }
+      @case ('devoluciones') {
+        <h2>Cómo solicitar una devolución</h2>
+        <p>
+          Si recibiste un decant dañado, con una fuga o diferente al que pediste,
+          <a routerLink="/contacto">comunícate con nosotros</a>. Indica la fecha de compra, el
+          perfume, el tamaño y qué sucedió.
+        </p>
+        <h2>Revisión del producto</h2>
+        <p>
+          Conserva el decant y el empaque mientras revisamos el caso. Si te es posible, adjunta una
+          foto del producto y del embalaje. Antes de enviarlos de vuelta, coordina con el vendedor
+          dónde y cómo entregarlos.
+        </p>
+        <h2>Reembolso</h2>
+        <p>
+          Si corresponde un reembolso, te confirmaremos el importe, el medio y el plazo por el canal
+          de atención. También puedes consultar las condiciones de
+          <a routerLink="/info/cambios">cambios</a>.
+        </p>
+      }
+    }
+  </article>
+</div>

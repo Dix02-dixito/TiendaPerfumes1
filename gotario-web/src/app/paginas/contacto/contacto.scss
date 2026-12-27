@@ -1,0 +1,38 @@
+.canales {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.canales section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid #e3e3e0;
+  padding: 22px;
+  border-radius: 4px;
+  gap: 10px;
+}
+app-icon {
+  width: 26px;
+  height: 26px;
+}
+.canales h2 {
+  font-size: 26px;
+  font-weight: 700;
+}
+.btn {
+  padding: 13px 20px;
+  min-height: 47px;
+  margin-top: auto;
+  text-align: center;
+}
+#faq {
+  font-size: 28px;
+  margin: 40px 0 16px;
+}
+@media (max-width: 759px) {
+  .canales {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

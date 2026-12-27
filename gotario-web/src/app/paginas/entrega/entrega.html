@@ -1,0 +1,214 @@
+<div class="pagina wrap compra">
+  <nav class="migas" aria-label="Migas de pan">
+    <a routerLink="/">Inicio</a> / <a routerLink="/carrito">Mi bolsa</a> / Entrega
+  </nav>
+  <h1 class="titulo">Entrega</h1>
+  <p class="bajada">Sin registrarte. Confirmas por WhatsApp y coordinamos el pago.</p>
+  @if (cargando()) {
+    <div class="rejilla" aria-label="Cargando opciones de entrega">
+      <div class="skel"></div>
+      <div class="skel"></div>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="estado" role="alert">
+      <p>{{ errorCarga() }}</p>
+      <button class="btn btn-ink" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (carrito.vacio()) {
+    <div class="estado caja">
+      <h2>No hay nada que entregar todavía</h2>
+      <p>Tu bolsa está vacía. Agrega perfumes para elegir envío.</p>
+      <a class="btn btn-ink" routerLink="/catalogo">Ver catálogo</a>
+    </div>
+  } @else {
+    <div class="rejilla">
+      <form #form class="caja" novalidate (submit)="$event.preventDefault(); confirmar(form)">
+        <fieldset [disabled]="enviando()">
+          <legend class="eyebrow">Modalidad</legend>
+          <div class="modos">
+            @for (m of opciones; track m) {
+              @let inactivo = m === 'CONTRA_ENTREGA' && !puntos().length;
+              <button
+                type="button"
+                class="opcion"
+                [attr.aria-pressed]="modo() === m"
+                [class.elegida]="modo() === m"
+                [disabled]="inactivo"
+                (click)="cambiar(m)"
+              >
+                <span>{{ modalidades[m].titulo }}</span>
+                <span class="muted">{{ modalidades[m].texto }}</span>
+                <b>
+                  @if (inactivo) {
+                    Sin puntos activos ahora
+                  } @else if (m === 'SHALOM') {
+                    Tarifa por confirmar
+                  } @else {
+                    Por confirmar o gratis desde {{ tienda.config().envioGratisDesde | money }}
+                  }
+                </b>
+              </button>
+            }
+          </div>
+          @for (c of visibles(); track c) {
+            @let fallo = enviado() && errores()[c];
+            <label class="field" [class.err]="fallo">
+              <span
+                >{{ campos[c].etiqueta
+                }}{{
+                  c === 'nombreCliente' && modo() === 'SHALOM' ? ' (como en tu DNI)' : ''
+                }}</span
+              >
+              <input
+                #entrada
+                class="input"
+                [name]="c"
+                [value]="datos()[c]"
+                (input)="escribir(c, entrada)"
+                [required]="c !== 'referencia'"
+                [type]="c === 'telefono' ? 'tel' : 'text'"
+                [attr.inputmode]="c === 'telefono' || c === 'dni' ? 'numeric' : null"
+                [attr.autocomplete]="campos[c].autocompletar"
+                [maxLength]="campos[c].max"
+                [attr.aria-invalid]="!!fallo"
+                [attr.aria-describedby]="fallo ? 'error-' + c : null"
+              />
+              @if (fallo) {
+                <small [id]="'error-' + c">{{ fallo }}</small>
+              }
+            </label>
+          }
+          @if (modo() === 'CONTRA_ENTREGA') {
+            @let fallo = enviado() && errores().puntoId;
+            <label class="field" [class.err]="fallo"
+              >Punto de entrega
+              <select
+                #punto
+                class="input"
+                name="puntoId"
+                [attr.aria-invalid]="!!fallo"
+                (change)="puntoId.set(+punto.value)"
+                required
+              >
+                <option value="0">Elige un punto de entrega</option>
+                @for (p of puntos(); track p.id) {
+                  <option [value]="p.id" [selected]="p.id === puntoId()">
+                    {{ p.nombre }}{{ p.referencia ? ', ' + p.referencia : '' }}
+                  </option>
+                }
+              </select>
+              @if (fallo) {
+                <small>{{ fallo }}</small>
+              }
+            </label>
+          }
+          <label class="terminos">
+            <input
+              #check
+              type="checkbox"
+              name="acepta"
+              [checked]="acepta()"
+              (change)="acepta.set(check.checked)"
+              [attr.aria-invalid]="enviado() && !acepta()"
+              required
+            />
+            <span
+              >Acepto los
+              <a routerLink="/info/terminos" target="_blank" rel="noopener"
+                >términos y condiciones</a
+              >, la
+              <a routerLink="/info/privacidad" target="_blank" rel="noopener"
+                >política de privacidad</a
+              >
+              y la política de
+              <a routerLink="/info/envios" target="_blank" rel="noopener">envíos</a>,
+              <a routerLink="/info/cambios" target="_blank" rel="noopener">cambios</a> y
+              <a routerLink="/info/devoluciones" target="_blank" rel="noopener">devoluciones</a>.
+            </span>
+          </label>
+          @if (enviado() && errores().acepta) {
+            <small role="alert">{{ errores().acepta }}</small>
+          }
+          @if (error()) {
+            <div class="alerta" role="alert">
+              @if (sinStock()) {
+                <b>Sin stock suficiente.</b>
+              }
+              {{ error() }}
+              <a routerLink="/carrito">Revisar mi bolsa</a>
+            </div>
+          }
+          <button
+            class="btn btn-wa btn-block"
+            type="submit"
+            [disabled]="enviando() || carrito.cargando()"
+          >
+            <app-icon name="wa" />{{
+              enviando() ? 'Verificando…' : error() ? 'Reintentar' : 'Confirmar por WhatsApp'
+            }}
+          </button>
+          <p>
+            Se abrirá WhatsApp con el resumen de tu pedido. El mensaje no registra la venta ni
+            descuenta stock: el vendedor confirma disponibilidad y te pasa los datos de Yape, Plin o
+            BCP.
+          </p>
+        </fieldset>
+      </form>
+      <aside class="caja resumen">
+        <h2>Resumen</h2>
+        <div class="productos-pedido">
+          @for (f of filas(); track f.id) {
+            <div class="fila">
+              <span
+                >{{ f.nombre }}
+                @if (!f.pack) {
+                  {{ f.item.ml }} ml × {{ f.item.cantidad }}
+                }</span
+              ><span>{{ f.total | money }}</span>
+            </div>
+          }
+        </div>
+        <div class="fila"><span>Subtotal</span>{{ r().subtotal | money }}</div>
+        <div class="fila descuento">
+          <span>Descuentos</span>{{ r().ahorro ? '-' : '' }}{{ r().ahorro | money }}
+        </div>
+        <div class="fila">
+          <span>Envío ({{ modalidades[modo()].titulo }})</span><span>{{ envio() }}</span>
+        </div>
+        <div class="fila total">
+          <span>{{ gratis() ? 'Total' : 'Total de productos' }}</span
+          ><span>{{ r().total | money }}</span>
+        </div>
+        @if (modo() === 'SHALOM') {
+          <p>Shalom no entra en el envío gratis. Confirma la tarifa de agencia con el vendedor.</p>
+        } @else if (!gratis()) {
+          <p>Agrega {{ r().falta | money }} y el envío en Lima es gratis.</p>
+        }
+        <p>Pago por Yape, Plin o transferencia BCP, coordinado con el vendedor.</p>
+      </aside>
+    </div>
+  }
+  <dialog #modal aria-labelledby="titulo-modal" (close)="mensaje.set(''); enlace.set('')">
+    <header>
+      <span class="eyebrow">Integración real</span
+      ><button type="button" aria-label="Cerrar" (click)="modal.close()">
+        <app-icon name="x" />
+      </button>
+    </header>
+    <h2 id="titulo-modal">Abrimos WhatsApp con tu pedido</h2>
+    <p>
+      Si no se abrió, usa el botón. El vendedor confirmará stock y te enviará los datos de pago. Tu
+      pedido aún no está registrado.
+    </p>
+    <pre>{{ mensaje() }}</pre>
+    <a [href]="enlace()" class="btn btn-wa btn-block" rel="noopener noreferrer" target="_blank"
+      ><app-icon name="wa" />Abrir WhatsApp</a
+    >
+    @if (errorVaciar()) {
+      <p class="alerta" role="alert">{{ errorVaciar() }}</p>
+    }
+    <button class="btn btn-line btn-block" [disabled]="carrito.cargando()" (click)="vaciar()">
+      Vaciar bolsa y volver al inicio
+    </button>
+  </dialog>
+</div>

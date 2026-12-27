@@ -1,0 +1,157 @@
+fieldset,
+legend {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.modos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 22px;
+}
+.opcion {
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
+  border-radius: 2px;
+  padding: 14px;
+  font-size: 13px;
+}
+.opcion span:first-child {
+  font:
+    600 20px/1.1 'Cormorant Garamond',
+    serif;
+}
+.opcion b {
+  margin-top: auto;
+}
+.opcion:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  font-weight: 700;
+  font-size: 14px;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.input {
+  height: 48px;
+  border-radius: 2px;
+  font:
+    400 16px/1.4 Inter,
+    sans-serif;
+  color: #111;
+}
+input,
+select {
+  scroll-margin-block: calc(var(--hdr-total) + 24px);
+}
+small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #b42318;
+}
+.terminos {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  margin: 18px 0 6px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.terminos input {
+  accent-color: #111;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 2px 0;
+}
+.terminos input[aria-invalid='true'] {
+  outline: 1px solid #b42318;
+}
+.compra .btn-wa {
+  min-height: 50px;
+  margin-top: 16px;
+}
+p:not(.bajada, .alerta) {
+  font-size: 13px;
+  color: #6b6b6b;
+  margin: 12px 0 0;
+}
+.productos-pedido {
+  border-bottom: 1px solid #e3e3e0;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+.productos-pedido .fila {
+  font-size: 14px;
+}
+.productos-pedido .fila span:last-child,
+.total span:last-child {
+  white-space: nowrap;
+}
+.alerta {
+  margin-top: 14px;
+}
+.alerta a {
+  display: block;
+  font-weight: 700;
+}
+dialog {
+  width: min(540px, calc(100% - 40px));
+  max-height: 90dvh;
+  padding: 20px;
+  border: 0;
+  border-radius: 4px;
+  color: #111;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgb(0 0 0/0.42);
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header button {
+  display: grid;
+  place-items: center;
+  background: white;
+  border: 0;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+}
+dialog h2 {
+  font-size: 30px;
+}
+pre {
+  background: #f4f4f2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 14px;
+  font:
+    400 13px/1.5 Inter,
+    sans-serif;
+  margin-bottom: 0;
+}
+.btn-line {
+  margin-top: 8px;
+}
+@media (max-width: 879px) {
+  .modos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .btn {
+    font-size: 11.5px;
+  }
+}

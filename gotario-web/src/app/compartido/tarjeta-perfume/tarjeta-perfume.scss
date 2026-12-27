@@ -103,3 +103,81 @@ app-icon {
     font-size: 18px;
   }
 }
+
+.pack {
+  .foto-cuadrada {
+    width: 100%;
+    border: 0;
+    border-radius: 2px;
+    padding: 0;
+    cursor: pointer;
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+  .cuerpo {
+    padding-bottom: 0;
+  }
+  .check,
+  .sin-stock {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    color: white;
+  }
+  .check {
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    background: #8a1c2c;
+    font-size: 19px;
+  }
+  .sin-stock {
+    inset: auto 0 0;
+    background: rgba(17, 17, 17, 0.8);
+    padding: 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 11px;
+  }
+  app-size-picker {
+    margin: 4px 0 8px;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pack button:enabled:hover .frasco {
+    transform: translateY(-8px) scale(1.04);
+  }
+}
+.compra-pack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  strong {
+    font-size: 21px;
+    font-weight: 600;
+  }
+  .btn {
+    padding: 9px 14px;
+    font-size: 11.5px;
+  }
+}
+@container (max-width: 222px) {
+  .compra-pack {
+    strong {
+      font-size: 17px;
+    }
+    .btn {
+      padding: 9px 7px;
+      font-size: 11px;
+    }
+  }
+}
+@container (max-width: 184px) {
+  .compra-pack {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

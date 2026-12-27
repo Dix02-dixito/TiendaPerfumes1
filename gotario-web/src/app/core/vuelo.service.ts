@@ -10,7 +10,7 @@ export class FlyService {
     this.target = el;
   }
 
-  volar(desde?: HTMLElement | null): Promise<void> {
+  volar(desde?: HTMLElement | null, origen?: HTMLElement): Promise<void> {
     const to = this.target;
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!desde || !to || quieto) {
@@ -18,8 +18,24 @@ export class FlyService {
       return Promise.resolve();
     }
 
-    const a = desde.getBoundingClientRect(),
-      b = to.getBoundingClientRect();
+    const foto = desde.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    // Si la bandeja ya quedó fuera de la pantalla, el vuelo comienza en el botón.
+    const inicio = origen?.getBoundingClientRect();
+    const oculto =
+      foto.bottom <= b.bottom ||
+      foto.top >= innerHeight ||
+      foto.right <= 0 ||
+      foto.left >= innerWidth;
+    const a =
+      inicio && oculto
+        ? new DOMRect(
+            inicio.left + (inicio.width - foto.width) / 2,
+            inicio.top - foto.height / 2,
+            foto.width,
+            foto.height,
+          )
+        : foto;
     const g = desde.cloneNode(true) as HTMLElement;
     Object.assign(g.style, {
       position: 'fixed',

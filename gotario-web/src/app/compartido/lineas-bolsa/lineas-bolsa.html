@@ -1,0 +1,82 @@
+@if (problema()) {
+  <div class="alerta" role="alert">
+    <b>Revisa tu bolsa.</b> Hay productos sin stock suficiente.
+    @for (fila of filas(); track fila.id) {
+      @if (fila.aviso) {
+        <div>{{ fila.nombre }} · {{ fila.aviso }}</div>
+      }
+    }
+  </div>
+}
+@if (error()) {
+  <p class="alerta">
+    No pudimos verificar el stock. <button (click)="reintentar()">Reintentar</button>
+  </p>
+}
+@for (f of filas(); track f.id) {
+  <article [attr.data-nueva]="lateral() && f.id === carrito.ultimaLinea() ? true : null">
+    @if (lateral() && f.id === carrito.ultimaLinea()) {
+      <span class="confeti" aria-hidden="true"></span>
+    }
+    <a class="foto-cuadrada" [routerLink]="f.link" (click)="cerrar()" [attr.aria-label]="f.nombre">
+      @if (f.item.imagenId) {
+        <img class="frasco" appRecorte [src]="tienda.imagen(f.item.imagenId)" alt="" />
+      }
+    </a>
+    <div>
+      <div class="linea">
+        <div>
+          <a class="nombre" [routerLink]="f.link" (click)="cerrar()">{{ f.nombre }}</a>
+          <div class="sub">{{ f.sub }}</div>
+        </div>
+        <div class="precio">
+          {{ f.total | money }}
+          @if (f.base > f.total) {
+            <s>{{ f.base | money }}</s>
+          }
+        </div>
+      </div>
+      @if (f.pack) {
+        @for (i of f.lineas; track i.lineaId) {
+          <div class="sub componente">
+            @if (i.cantidad > 1) {
+              {{ i.cantidad }} ×
+            }
+            {{ i.nombre }} · {{ i.ml }} ml
+          </div>
+        }
+      }
+      <div class="acciones">
+        @if (f.pack) {
+          <button [disabled]="carrito.cargando()" (click)="accion(f.item.lineaId, A.duplicar)">
+            <app-icon name="copy" />Duplicar pack
+          </button>
+        } @else {
+          <div class="cantidad">
+            <button
+              [disabled]="carrito.cargando() || f.item.cantidad <= 1"
+              aria-label="Restar"
+              (click)="accion(f.item.lineaId, A.restar)"
+            >
+              −
+            </button>
+            <span>{{ f.item.cantidad }}</span>
+            <button
+              [disabled]="carrito.cargando()"
+              aria-label="Sumar"
+              (click)="accion(f.item.lineaId, A.sumar)"
+            >
+              +
+            </button>
+          </div>
+        }
+        <button [disabled]="carrito.cargando()" (click)="accion(f.item.lineaId, A.quitar)">
+          <app-icon name="trash" />{{ f.pack ? 'Retirar pack' : 'Quitar' }}
+        </button>
+      </div>
+      @if (f.aviso) {
+        <span class="sin">{{ f.aviso }}</span>
+      }
+    </div>
+  </article>
+}

@@ -129,10 +129,15 @@ export class CarritoService {
 
   /* Entrega */
   opcionesEntrega() {
-    return this.http.get<VistaEntrega>(`${this.api}/carrito/entrega`);
+    return this.http.get<VistaEntrega>(`${this.api}/carrito/entrega`).pipe(
+      tap(({ carrito }) => {
+        this.errorCarga.set('');
+        this.guardar(carrito);
+      }),
+    );
   }
   confirmarEntrega(datos: EntregaFormulario) {
-    return this.http.post<Record<string, string>>(`${this.api}/carrito/entrega`, {
+    return this.http.post<{ url: string }>(`${this.api}/carrito/entrega`, {
       datos,
       totalVisto: this.resumen().total,
     });

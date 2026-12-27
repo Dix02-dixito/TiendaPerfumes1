@@ -1,0 +1,169 @@
+<div class="wrap pagina">
+  <nav class="migas"><a routerLink="/">Inicio</a> / Arma tu pack</nav>
+  <h1 class="titulo">Arma tu pack</h1>
+  @if (error()) {
+    <div class="estado" role="alert">
+      <p>No pudimos cargar tu pack.</p>
+      <button class="btn btn-ink" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (resumen(); as r) {
+    <p class="bajada">
+      Toca los perfumes que quieras.
+      @if (porcentaje()) {
+        Desde 3 diferentes ahorras {{ porcentaje() }}%.
+      } @else {
+        Elige al menos 3 perfumes diferentes.
+      }
+    </p>
+    <div class="armador">
+      <section aria-label="Selección de perfumes">
+        <app-pack-tray
+          [resumen]="r"
+          [productos]="productos()"
+          [mensaje]="mensaje()"
+          [bloqueado]="ocupado()"
+          (quitar)="quitar($event)"
+          (cambiar)="elegir($event.id, $event.ml)"
+          (buscar)="enfocar()"
+        />
+        @if (r.items.length) {
+          <button class="vaciar only-m" [disabled]="ocupado()" (click)="vaciar()">
+            Vaciar selección
+          </button>
+        }
+        <div class="herramientas">
+          <input
+            type="search"
+            #buscador
+            class="input"
+            aria-label="Buscar perfume o marca"
+            placeholder="Buscar perfume o marca"
+            [value]="busqueda()"
+            (input)="busqueda.set(buscador.value)"
+          />
+          <div class="filtros" role="group" aria-label="Filtrar perfumes">
+            @for (f of filtros; track f) {
+              <button [attr.aria-pressed]="filtro() === f" (click)="filtro.set(f)">{{ f }}</button>
+            }
+          </div>
+        </div>
+        @if (errorFiltro()) {
+          <div class="estado" role="alert">
+            <p>No pudimos cargar los perfumes.</p>
+            <button class="btn btn-line" (click)="reintentarFiltro()">Reintentar</button>
+          </div>
+        } @else if (resultados(); as lista) {
+          <div class="productos">
+            @for (p of lista; track p.id) {
+              <app-product-card
+                appReveal
+                [perfume]="p"
+                [paraPack]="true"
+                [elegido]="seleccion().get(p.id)"
+                [bloqueado]="ocupado()"
+                (seleccionar)="elegir(p.id, $event)"
+                (retirar)="quitar(p.id)"
+              />
+            } @empty {
+              <div class="estado">
+                @if (!productos().size) {
+                  <p>Aún no hay perfumes disponibles.</p>
+                  <a routerLink="/">Volver al inicio</a>
+                } @else {
+                  <p>No encontramos perfumes con esos filtros.</p>
+                  <button class="btn btn-line" (click)="limpiar()">Limpiar filtros</button>
+                  <a routerLink="/catalogo">Ver catálogo</a>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="productos" aria-label="Cargando perfumes">
+            @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+              <div class="skel"></div>
+            }
+          </div>
+        }
+      </section>
+      <aside class="resumen only-d" aria-label="Resumen del pack">
+        <h2>Resumen</h2>
+        <div class="lista">
+          @for (i of r.items; track i.productoId) {
+            <div class="fila">
+              <span>{{ i.nombre }} · {{ i.ml }} ml</span>
+              <span>{{ i.error ? 'Revisar' : (i.subtotal | money) }}</span>
+            </div>
+          } @empty {
+            <p>Aún no eliges perfumes.</p>
+          }
+        </div>
+        <div class="fila">
+          <span>Subtotal</span><span>{{ r.subtotal == null ? '—' : (r.subtotal | money) }}</span>
+        </div>
+        <div class="fila descuento">
+          <span>{{ etiqueta() }}</span><span>{{
+            r.ahorro == null ? '—' : '-' + (r.ahorro | money)
+          }}</span>
+        </div>
+        <div class="fila total" aria-live="polite">
+          <span>Total</span><span>{{ r.total == null ? '—' : (r.total | money) }}</span>
+        </div>
+        <p>
+          Aplicamos el mejor descuento entre el del pack y las ofertas de cada perfume. No se
+          acumulan.
+        </p>
+        <button
+          class="btn btn-ink btn-block"
+          [disabled]="!r.listo || ocupado() || carrito.cargando()"
+          #comprarPC
+          (click)="agregar(comprarPC)"
+        >
+          {{
+            r.faltantes
+              ? 'Elige ' + r.faltantes + ' más'
+              : r.listo
+                ? 'Agregar pack al carrito'
+                : 'Revisa tu pack'
+          }}
+        </button>
+        <button class="vaciar" [disabled]="ocupado() || !r.items.length" (click)="vaciar()">
+          Vaciar selección
+        </button>
+      </aside>
+    </div>
+    <div class="barra only-m">
+      <div aria-live="polite">
+        <b
+          >{{ r.perfumes }} {{ r.perfumes === 1 ? 'perfume' : 'perfumes' }} ·
+          {{ r.total == null ? '—' : (r.total | money) }}</b
+        >
+        @if (r.ahorro) {
+          <span class="descuento">Ahorras {{ r.ahorro | money }}</span>
+        } @else {
+          <span>{{ mensaje() }}</span>
+        }
+      </div>
+      <button
+        class="btn btn-ink"
+        [disabled]="!r.listo || ocupado() || carrito.cargando()"
+        #comprarMovil
+        (click)="agregar(comprarMovil)"
+      >
+        {{
+          r.faltantes
+            ? r.faltantes === 1
+              ? 'Falta 1'
+              : 'Faltan ' + r.faltantes
+            : r.listo
+              ? 'Agregar al carrito'
+              : 'Revisa tu pack'
+        }}
+      </button>
+    </div>
+  } @else {
+    <div class="armador carga" aria-label="Cargando tu pack">
+      <div class="skel"></div>
+      <div class="skel only-d"></div>
+    </div>
+  }
+</div>

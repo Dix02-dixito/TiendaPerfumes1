@@ -1,0 +1,55 @@
+.titulo {
+  margin-bottom: 24px;
+}
+.compra .camino {
+  padding: 18px 28px 12px;
+  margin-bottom: 24px;
+}
+.acciones {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.acciones .btn {
+  padding-inline: 0;
+}
+.resumen .btn {
+  margin-top: 16px;
+}
+.barra {
+  display: none;
+}
+.estado {
+  margin-bottom: 40px;
+}
+@media (max-width: 759px) {
+  .resumen {
+    display: none;
+  }
+  .barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 100;
+    background: white;
+    box-shadow: 0 -3px 18px #0001;
+    padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+    .btn {
+      flex: none;
+      padding-inline: 12px;
+    }
+  }
+  .acciones .btn {
+    font-size: 10px;
+  }
+  .compra .camino {
+    padding-inline: 16px;
+  }
+  .compra .rejilla .caja {
+    padding: 12px;
+  }
+}

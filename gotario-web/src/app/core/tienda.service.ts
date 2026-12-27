@@ -28,6 +28,7 @@ export class TiendaService {
   });
 
   private marcas$?: Observable<MarcaDto[]>;
+  readonly estadoConfig = signal<'cargando' | 'listo' | 'error'>('cargando');
   private config$?: Observable<Configuracion>;
 
   imagen(id?: number | null): string {
@@ -62,7 +63,14 @@ export class TiendaService {
 
   cargarConfig() {
     return (this.config$ ??= this.http.get<Configuracion>(`${this.api}/configuracion`).pipe(
-      tap((c) => this.config.set(c)),
+      tap({
+        subscribe: () => this.estadoConfig.set('cargando'),
+        next: (c) => {
+          this.config.set(c);
+          this.estadoConfig.set('listo');
+        },
+        error: () => this.estadoConfig.set('error'),
+      }),
       shareReplay(1),
     ));
   }

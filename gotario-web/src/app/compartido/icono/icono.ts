@@ -14,6 +14,7 @@ const P: Record<string, string> = {
   drop: '<path d="M12 3C8 8.5 5 12 5 15a7 7 0 0 0 14 0c0-3-3-6.5-7-12z" fill="currentColor" stroke="none"/>',
   cart: '<path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
   gift: '<rect x="4" y="11" width="16" height="9"/><rect class="lid" x="3" y="7" width="18" height="4"/><path d="M12 7v13M12 7c-1.5-3-5-3-5-.5S12 7 12 7zm0 0c1.5-3 5-3 5-.5S12 7 12 7z"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/>',
   wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2L9 9.5z"/>',
 };
 

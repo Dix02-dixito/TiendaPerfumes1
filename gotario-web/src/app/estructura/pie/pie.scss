@@ -88,4 +88,17 @@ a:hover {
   .wa-float {
     padding: 14px;
   }
+  nav {
+    gap: 0;
+    min-width: 0;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    overflow-wrap: anywhere;
+  }
+  nav:last-child {
+    grid-column: 1 / -1;
+  }
 }

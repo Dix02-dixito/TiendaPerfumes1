@@ -159,12 +159,12 @@
       </section>
 
       <!-- Bloque de descuento -->
-      @if (d.descuentoMaximo > 0) {
+      @if (tienda.config().descuentoPack > 0) {
         <section class="sec" appReveal>
           <div class="dark">
             <div class="wrap dark-in">
               <p class="eyebrow light">Arma tu pack</p>
-              <h2>Hasta {{ d.descuentoMaximo }}% menos eligiendo tres o más perfumes</h2>
+              <h2>{{ tienda.config().descuentoPack }}% menos eligiendo tres o más perfumes diferentes</h2>
               <a class="btn btn-pill white" routerLink="/arma-tu-pack">Armar mi pack</a>
             </div>
           </div>

@@ -1,0 +1,117 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.linea,
+.acciones,
+.cantidad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.componente {
+  padding-left: 16px;
+}
+button:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  min-width: 40px;
+  min-height: 40px;
+}
+article {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e3e3e0;
+  position: relative;
+}
+.foto-cuadrada {
+  align-self: start;
+  border-radius: 4px;
+}
+article .linea {
+  align-items: flex-start;
+}
+.nombre {
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.sub {
+  font-size: 13px;
+  color: #6b6b6b;
+}
+.precio {
+  text-align: right;
+  white-space: nowrap;
+  font:
+    700 18px/1.2 'Cormorant Garamond',
+    Georgia,
+    serif;
+}
+s {
+  display: block;
+  font:
+    400 12px/1.5 Inter,
+    sans-serif;
+  color: #6b6b6b;
+}
+.acciones {
+  margin-top: 6px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acciones > button {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.acciones app-icon {
+  width: 15px;
+  height: 15px;
+}
+.cantidad {
+  width: 88px;
+  height: 34px;
+  gap: 0;
+  border: 1px solid #e3e3e0;
+  font-size: 13px;
+}
+.cantidad button:not(.btn) {
+  min-width: 32px;
+  font-size: 17px;
+}
+.sin,
+.alerta {
+  color: #b42318;
+  font-size: 13px;
+}
+.alerta {
+  background: #fdecea;
+  padding: 12px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.alerta button {
+  text-decoration: underline;
+}
+@media (max-width: 759px) {
+  .cantidad {
+    width: 96px;
+    height: 40px;
+  }
+  .cantidad button:not(.btn) {
+    min-width: 40px;
+  }
+}

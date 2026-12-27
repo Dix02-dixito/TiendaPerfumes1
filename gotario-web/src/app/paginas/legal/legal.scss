@@ -1,0 +1,42 @@
+.aviso {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 4px 7px;
+  border-radius: 2px;
+  background: #f5e6e8;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+}
+article {
+  max-width: 736px;
+}
+h2 {
+  font-size: 28px;
+  margin: 28px 0 10px;
+}
+p {
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+.skel {
+  height: 80px;
+  border-radius: 2px;
+  margin-bottom: 16px;
+}
+.error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-radius: 4px;
+  background: #fdecea;
+  color: #b42318;
+  padding: 12px 14px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.importe {
+  white-space: nowrap;
+}

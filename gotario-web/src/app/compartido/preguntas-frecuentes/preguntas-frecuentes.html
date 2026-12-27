@@ -1,0 +1,92 @@
+<ng-template #originales>
+  <p>
+    Sí. Cada decant se prepara con perfume original que pasamos directamente del frasco a un
+    atomizador de vidrio.
+  </p>
+</ng-template>
+<ng-template #decant>
+  <p>
+    Es una porción de un perfume. Recibes un atomizador de 3, 5 o 10 ml para probar la fragancia en
+    tu piel antes de comprar el frasco completo.
+  </p>
+</ng-template>
+<ng-template #rendimiento>
+  <p>
+    Con 3 ml puedes probar una fragancia en distintas ocasiones. El de 5 ml te permite usarla con
+    más frecuencia y el de 10 ml es práctico para viajes. La duración depende de cuántas veces
+    presiones el atomizador en cada uso.
+  </p>
+</ng-template>
+<ng-template #pago>
+  <p>
+    Cuando envíes tu pedido por WhatsApp, confirmaremos la disponibilidad y el costo de entrega.
+    Podrás pagar por Yape, Plin o transferencia al BCP. Si eliges contra entrega, pagas al recoger
+    tu pedido.
+  </p>
+</ng-template>
+<ng-template #cuenta>
+  <p>
+    No necesitas registrarte. Agrega los perfumes a tu bolsa, elige cómo recibirlos y envía el
+    resumen por WhatsApp.
+  </p>
+</ng-template>
+<ng-template #pack>
+  <p>
+    En <a routerLink="/arma-tu-pack">Arma tu pack</a> eliges al menos tres perfumes distintos.
+    Puedes combinar tamaños.
+  </p>
+  @if (tienda.estadoConfig() === 'listo') {
+    @if (tienda.config().descuentoPack > 0) {
+      <p>
+        Para cada perfume se aplica el mayor descuento entre su oferta individual y el
+        {{ tienda.config().descuentoPack }}% del pack. Los descuentos no se suman.
+      </p>
+    } @else {
+      <p>El resumen muestra las ofertas individuales vigentes.</p>
+    }
+  } @else {
+    <ng-container [ngTemplateOutlet]="estado" />
+  }
+</ng-template>
+<ng-template #envio>
+  @if (tienda.estadoConfig() === 'listo') {
+    <p>
+      En Lima, el envío es gratis desde
+      <span class="importe">{{ tienda.config().envioGratisDesde | money }}</span> después de
+      descuentos. Los envíos a provincias por Shalom se cotizan por separado.
+    </p>
+  } @else {
+    <ng-container [ngTemplateOutlet]="estado" />
+  }
+</ng-template>
+<ng-template #estado>
+  @if (tienda.estadoConfig() === 'error') {
+    <div class="error" role="alert">
+      No pudimos consultar las condiciones vigentes.
+      <button class="btn btn-line" type="button" (click)="reintentar()">Reintentar</button>
+    </div>
+  } @else {
+    <div class="skel" role="status" aria-label="Cargando condiciones"></div>
+  }
+</ng-template>
+@let preguntas =
+  [
+    { titulo: '¿Los perfumes son originales?', respuesta: originales },
+    { titulo: '¿Qué es un decant?', respuesta: decant },
+    { titulo: '¿Cuánto rinde cada tamaño?', respuesta: rendimiento },
+    { titulo: '¿Cómo pago?', respuesta: pago },
+    { titulo: '¿Necesito crear una cuenta?', respuesta: cuenta },
+    { titulo: '¿Cómo funciona Arma tu pack?', respuesta: pack },
+    { titulo: '¿Desde cuánto es el envío gratis?', respuesta: envio },
+  ];
+@for (pregunta of preguntas; track pregunta.titulo) {
+  @if (documento()) {
+    <h2>{{ pregunta.titulo }}</h2>
+    <ng-container [ngTemplateOutlet]="pregunta.respuesta" />
+  } @else {
+    <details>
+      <summary>{{ pregunta.titulo }} <app-icon name="plus" aria-hidden="true" /></summary>
+      <ng-container [ngTemplateOutlet]="pregunta.respuesta" />
+    </details>
+  }
+}

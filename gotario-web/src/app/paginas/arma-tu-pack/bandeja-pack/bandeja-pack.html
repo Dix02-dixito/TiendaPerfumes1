@@ -1,0 +1,86 @@
+@let r = resumen();
+@let descuento = tienda.config().descuentoPack;
+<header>
+  <div>
+    <span class="eyebrow">Tu pack</span>
+    <h2 aria-live="polite">{{ mensaje() }}</h2>
+  </div>
+  <span class="contador"
+    >{{ r.perfumes }}
+    @if (r.faltantes) {
+      <small>/3</small>
+    }
+  </span>
+</header>
+<div
+  class="medidor"
+  role="progressbar"
+  aria-label="Perfumes diferentes para activar el pack"
+  aria-valuemin="0"
+  aria-valuemax="3"
+  [attr.aria-valuenow]="r.perfumes > 3 ? 3 : r.perfumes"
+>
+  @for (i of [1, 2, 3]; track i) {
+    <div [class.lleno]="r.perfumes >= i">
+      <span></span>
+      @if (i < 3) {
+        {{ i }} {{ i === 1 ? 'perfume' : 'perfumes' }}
+      } @else {
+        3+
+        @if (descuento) {
+          · {{ descuento }}%
+        }
+      }
+    </div>
+  }
+</div>
+<div class="espacios">
+  @for (linea of r.items; track linea.productoId) {
+    @let p = productos().get(linea.productoId);
+    <article #espacio>
+      <div class="foto-cuadrada">
+        @if (linea.imagenId || p?.imagenId) {
+          <img
+            #foto
+            class="frasco"
+            appRecorte
+            [src]="tienda.imagen(linea.imagenId || p?.imagenId)"
+            [alt]="linea.nombre"
+          />
+        }
+      </div>
+      <b [title]="linea.nombre">{{ linea.nombre }}</b>
+      <div class="tamanos" role="group" [attr.aria-label]="'Tamaño de ' + linea.nombre">
+        @for (o of p?.presentaciones; track o.ml) {
+          <button
+            [disabled]="bloqueado() || !o.stock"
+            [class.agotado]="!o.stock"
+            [attr.aria-pressed]="linea.ml === o.ml"
+            [attr.aria-label]="o.ml + ' ml'"
+            (click)="cambiar.emit({ id: linea.productoId, ml: o.ml })"
+          >
+            {{ o.ml }}
+          </button>
+        }
+      </div>
+      <button
+        class="quitar"
+        [attr.aria-label]="'Quitar ' + linea.nombre"
+        [disabled]="bloqueado()"
+        (click)="quitar.emit(linea.productoId)"
+      >
+        ×
+      </button>
+    </article>
+  }
+  @for (i of vacios(); track $index) {
+    <button class="vacio" (click)="buscar.emit()">
+      <span aria-hidden="true">+</span> {{ i > 3 ? 'Opcional' : 'Perfume ' + i }}
+    </button>
+  }
+</div>
+@for (linea of r.items; track linea.productoId) {
+  @if (linea.error) {
+    <p role="alert">{{ linea.nombre }} · {{ linea.ml }} ml — {{ linea.error }}</p>
+  }
+}

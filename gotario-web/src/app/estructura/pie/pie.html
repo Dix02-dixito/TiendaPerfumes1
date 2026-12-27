@@ -4,10 +4,38 @@
       <a routerLink="/" class="logo"><app-icon name="drop" class="drop" />gotario</a>
       <p>Decants de perfumes originales en 3, 5 y 10 ml. Prueba antes de comprar el frasco.</p>
     </div>
-    <nav><h4>Tienda</h4><a routerLink="/catalogo">Catálogo</a><a routerLink="/promociones">Promociones</a><a routerLink="/arma-tu-pack">Arma tu pack</a></nav>
-    <nav><h4>Ayuda</h4><a routerLink="/contacto" fragment="faq">Preguntas frecuentes</a><a routerLink="/legal/envios">Envíos, cambios y devoluciones</a><a routerLink="/legal/terminos">Términos y condiciones</a><a routerLink="/legal/privacidad">Política de privacidad</a></nav>
-    <nav><h4>Contacto</h4><a [href]="wa" target="_blank" rel="noopener">WhatsApp {{ env.whatsappTexto }}</a><a [href]="'mailto:' + env.correo">{{ env.correo }}</a></nav>
+    <nav aria-label="Tienda">
+      <h4>Tienda</h4>
+      <a routerLink="/catalogo">Catálogo</a><a routerLink="/promociones">Promociones</a
+      ><a routerLink="/arma-tu-pack">Arma tu pack</a>
+    </nav>
+    <nav aria-label="Ayuda">
+      <h4>Ayuda</h4>
+      <a routerLink="/contacto">Contacto</a>
+      <a routerLink="/info/faq">Preguntas frecuentes</a>
+      <a routerLink="/info/envios">Envíos</a>
+      <a routerLink="/info/cambios">Cambios</a>
+      <a routerLink="/info/devoluciones">Devoluciones</a>
+    </nav>
+    <nav aria-label="Información legal y contacto">
+      <h4>Legal y contacto</h4>
+      <a routerLink="/info/terminos">Términos y condiciones</a>
+      <a routerLink="/info/privacidad">Política de privacidad</a>
+      <a [href]="contacto.whatsapp" target="_blank" rel="noopener noreferrer"
+        >WhatsApp {{ contacto.telefono }}</a
+      >
+      <a [href]="contacto.mailto">{{ contacto.correo }}</a>
+    </nav>
   </div>
-  <div class="wrap legal">© {{ year }} Gotario · Pagos coordinados por Yape, Plin o transferencia BCP</div>
+  <div class="wrap legal">
+    © {{ year }} Gotario · Pagos coordinados por Yape, Plin o transferencia BCP
+  </div>
 </footer>
-<a class="wa-float" [href]="wa" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><app-icon name="wa" /><span class="only-d">WhatsApp</span></a>
+<a
+  class="wa-float"
+  [href]="contacto.whatsapp"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Escríbenos por WhatsApp"
+  ><app-icon name="wa" /><span class="only-d">WhatsApp</span></a
+>

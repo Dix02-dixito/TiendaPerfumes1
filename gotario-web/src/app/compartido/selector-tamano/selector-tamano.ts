@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ML_DESTACADO } from '../../core/api.modelos';
 
 @Component({
@@ -9,6 +9,8 @@ import { ML_DESTACADO } from '../../core/api.modelos';
 })
 export class SizePicker {
   readonly opciones = input.required<{ ml: number; stock: number }[]>();
-  readonly ml = model.required<number>();
+  readonly ml = input.required<number>();
+  readonly mlChange = output<number>();
+  readonly bloqueado = input(false);
   readonly destacado = ML_DESTACADO;
 }
