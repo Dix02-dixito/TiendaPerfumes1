@@ -1,0 +1,19 @@
+td:first-child {
+  cursor: grab;
+  white-space: nowrap;
+}
+.ghost {
+  width: 40px;
+  font-size: 18px;
+}
+td:last-child {
+  white-space: nowrap;
+}
+.cdk-drag-preview {
+  display: table;
+  background: white;
+  box-shadow: 0 6px 18px #0002;
+}
+.cdk-drag-placeholder {
+  opacity: 0.25;
+}

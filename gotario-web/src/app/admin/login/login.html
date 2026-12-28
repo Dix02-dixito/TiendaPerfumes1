@@ -1,0 +1,31 @@
+<section class="admin">
+  <form class="panel" novalidate (submit)="$event.preventDefault(); login(email.value, password)">
+    <a class="wordmark" routerLink="/"><app-icon name="drop" />gotario</a>
+    <h1>Mi cuenta</h1>
+    <p>Acceso solo para administración. Los clientes compran sin registrarse.</p>
+    <label>Correo<input #email type="email" autocomplete="username" required /></label>
+    <label
+      >Contraseña<span
+        ><input
+          #password
+          [type]="show() ? 'text' : 'password'"
+          autocomplete="current-password"
+          required
+        /><button type="button" class="ghost" (click)="show.set(!show())">
+          {{ show() ? 'Ocultar' : 'Ver' }}
+        </button></span
+      ></label
+    >
+    @if (error()) {
+      <p role="alert" class="alert">{{ error() }}</p>
+    }
+    @if (offline()) {
+      <button type="button" class="btn btn-line btn-block" (click)="check()">Reintentar</button>
+    } @else {
+      <button type="submit" class="btn btn-ink btn-block" [disabled]="busy()">
+        {{ busy() ? 'Verificando…' : 'Ingresar' }}
+      </button>
+    }
+    <a class="ghost" routerLink="/">‹ Volver a la tienda</a>
+  </form>
+</section>

@@ -1,0 +1,142 @@
+<header class="heading">
+  <div>
+    <h1>{{ id ? 'Editar' : 'Crear' }} promoción</h1>
+    <p>Elige tres perfumes diferentes.</p>
+  </div>
+  <a class="ghost" routerLink="/admin/promociones">‹ Volver</a>
+</header>
+<admin-estado [page]="this" />
+@if (!loading() && !failure()) {
+  @let m = model;
+  <form
+    ngNoForm
+    novalidate
+    #form
+    (input)="dirty.set(true)"
+    (change)="dirty.set(true)"
+    (submit)="$event.preventDefault(); save(form)"
+  >
+    <div class="pair">
+      <section class="panel">
+        <h3>Datos del pack</h3>
+        <label
+          >Nombre<input [(ngModel)]="m.nombre" required maxlength="60" />
+          @if (submitted && !m.nombre.trim()) {
+            <small class="bad">Escribe el nombre del pack.</small>
+          }
+          @if (field('título'); as msg) {
+            <small class="bad">{{ msg }}</small>
+          }
+        </label>
+        <label
+          >Etiqueta<input [(ngModel)]="m.etiqueta" maxlength="40" />
+          @if (field('etiqueta'); as msg) {
+            <small class="bad">{{ msg }}</small>
+          }
+        </label>
+        <label
+          >Descripción<textarea required maxlength="180" [(ngModel)]="m.descripcion"></textarea>
+          @if (submitted && !m.descripcion.trim()) {
+            <small class="bad">Escribe la descripción.</small>
+          }
+          @if (field('descripción'); as msg) {
+            <small class="bad">{{ msg }}</small>
+          }
+        </label>
+        @if (products.length < 3) {
+          <p class="notice">
+            Necesitas tres perfumes activos. <a routerLink="/admin/productos">Ver perfumes</a>
+          </p>
+        }
+        @for (product of m.productoIds; track $index; let i = $index) {
+          <admin-buscar-perfume
+            [label]="'Perfume ' + (i + 1)"
+            [options]="choices(i)"
+            [selected]="product"
+            (pick)="choose(i, $event)"
+          />
+          @if ((submitted || product) && !find(product)) {
+            <p class="bad">Selecciona un perfume activo.</p>
+          }
+        }
+        <span class="label">Tamaños disponibles</span>
+        <div class="tools">
+          @for (ml of sizes; track ml) {
+            <label class="check"
+              ><input type="checkbox" [checked]="m.tamanos.includes(ml)" (change)="toggle(ml)" />{{
+                ml
+              }}
+              ml</label
+            >
+          }
+        </div>
+        @if (!legacy && !m.tamanos.length) {
+          <p class="bad">Habilita al menos un tamaño.</p>
+        }
+        <label
+          >Tamaño predeterminado<select [(ngModel)]="m.mlPredeterminado">
+            @if (legacy) {
+              <option [ngValue]="null">Mixto original</option>
+            }
+            @for (ml of sizes; track ml) {
+              @if (m.tamanos.includes(ml)) {
+                <option [ngValue]="ml">{{ ml }} ml</option>
+              }
+            }
+          </select>
+          @if (field('tamaño'); as msg) {
+            <small class="bad">{{ msg }}</small>
+          }
+        </label>
+        <label
+          >Descuento (%)<input
+            #discount
+            type="number"
+            min="0"
+            max="100"
+            [required]="!id"
+            [(ngModel)]="m.descuento"
+          />
+          @if (!discount.validity.valid) {
+            <small class="bad">Ingresa un porcentaje entero de 0 a 100.</small>
+          } @else if (m.descuento === null) {
+            <small>Se aplica la mejor oferta por perfume.</small>
+          }
+          @if (field('descuento'); as msg) {
+            <small class="bad">{{ msg }}</small>
+          }
+        </label>
+      </section>
+      <section class="panel">
+        <h3>Vista previa</h3>
+        <div class="trio">
+          @for (pid of m.productoIds; track $index) {
+            <div>
+              @if (find(pid)?.imagenId; as img) {
+                <img appRecorte [src]="store.imagen(img)" alt="" />
+              }
+            </div>
+          }
+        </div>
+        <h3>{{ m.nombre }}</h3>
+        @if (ready) {
+          @for (v of variants(); track v.ml) {
+            <div class="variant">
+              <b>{{ v.ml ? v.ml + ' ml' : 'Mixto' }}</b
+              ><span
+                ><s>{{ v.base | money }}</s> <b>{{ v.total | money }}</b></span
+              ><small [class.bad]="!v.stock">{{ v.stock ? 'Stock ' + v.stock : 'Agotado' }}</small
+              ><small class="sale">Ahorras {{ v.ahorro | money }}</small>
+            </div>
+          }
+        } @else {
+          <p class="note">Selecciona los tres perfumes para ver los precios y el stock.</p>
+        }
+      </section>
+    </div>
+    <div class="actions">
+      <a class="ghost" routerLink="/admin/promociones">Cancelar</a
+      ><button class="btn btn-ink" [disabled]="busy()">Guardar cambios</button>
+    </div>
+  </form>
+}

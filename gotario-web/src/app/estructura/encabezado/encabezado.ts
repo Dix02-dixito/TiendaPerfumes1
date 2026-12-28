@@ -28,7 +28,7 @@ export class Header implements AfterViewInit {
   readonly rebote = signal(false);
   private bajado = signal(false);
   private url = toSignal(this.router.events.pipe(
-    filter((e): e is NavigationEnd => e instanceof NavigationEnd), map(e => e.urlAfterRedirects.split('?')[0])), { initialValue: '/' });
+    filter((e): e is NavigationEnd => e instanceof NavigationEnd), map(e => e.urlAfterRedirects.split('?')[0])), { initialValue: this.router.url.split('?')[0] });
 
   /** Transparente solo arriba del todo en Inicio, fundido con el banner */
   readonly transparente = computed(() => this.url() === '/' && !this.bajado() && !this.menu());

@@ -1,0 +1,90 @@
+<header class="heading">
+  <div>
+    <h1>Orden y destacados</h1>
+    <p>Arrastra los perfumes o usa las flechas para ordenar el catálogo.</p>
+  </div>
+  <button class="btn btn-ink" (click)="save()" [disabled]="!dirty() || busy() || loading()">
+    Guardar orden
+  </button>
+</header>
+<admin-estado [page]="this" />
+@if (!loading() && !failure()) {
+  @if (selected() < 4) {
+    <div class="notice">La vitrina necesita al menos 4 destacados con stock</div>
+  }
+  <section class="panel">
+    <h3>Catálogo</h3>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Foto</th>
+            <th>Perfume</th>
+            <th>En Inicio</th>
+            <th>Mover</th>
+          </tr>
+        </thead>
+        <tbody
+          cdkDropList
+          (cdkDropListDropped)="move($event.previousIndex, $event.currentIndex)"
+          [cdkDropListDisabled]="busy()"
+        >
+          @for (r of rows; track r.producto.id; let i = $index) {
+            @let p = r.producto;
+            <tr cdkDrag cdkDragLockAxis="y" cdkDragPreviewContainer="parent">
+              <td cdkDragHandle title="Arrastrar">⠿ {{ i + 1 }}</td>
+              <td>
+                <div class="thumb">
+                  @if (p.imagenId) {
+                    <img appRecorte [src]="store.imagen(p.imagenId)" alt="" />
+                  }
+                </div>
+              </td>
+              <td>
+                <b>{{ p.nombre }}</b
+                ><br /><small [class.bad]="!p.conStock">{{
+                  p.conStock ? p.marca?.nombre : 'Agotado'
+                }}</small>
+              </td>
+              <td>
+                <label class="check"
+                  ><input
+                    type="checkbox"
+                    class="switch"
+                    [attr.aria-label]="'En Inicio · ' + p.nombre"
+                    [checked]="slots.includes(p.id)"
+                    [disabled]="busy() || (!slots.includes(p.id) && !slots.includes(null))"
+                    (change)="toggle(p.id)"
+                /></label>
+              </td>
+              <td>
+                <button
+                  class="ghost"
+                  aria-label="Subir"
+                  (click)="move(i, i - 1)"
+                  [disabled]="$first || busy()"
+                >
+                  ↑</button
+                ><button
+                  class="ghost"
+                  aria-label="Bajar"
+                  (click)="move(i, i + 1)"
+                  [disabled]="$last || busy()"
+                >
+                  ↓
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty">
+                No hay perfumes activos. <a routerLink="/admin/productos/nuevo">Crear perfume</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

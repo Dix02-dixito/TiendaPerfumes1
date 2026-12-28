@@ -1,0 +1,7 @@
+<dialog #dialog aria-labelledby="question" (cancel)="$event.preventDefault(); model.answer(false)">
+  <h3 id="question">{{ model.prompt()?.message }}</h3>
+  <div class="tools">
+    <button class="btn btn-line" autofocus (click)="model.answer(false)">Cancelar</button>
+    <button class="btn btn-ink" (click)="model.answer(true)">{{ model.prompt()?.action }}</button>
+  </div>
+</dialog>

@@ -1,0 +1,29 @@
+.size {
+  padding: 14px;
+  border: 1px solid #e3e3e0;
+  margin-bottom: 14px;
+}
+.size .pair {
+  margin-top: 10px;
+}
+.tag {
+  margin-left: 12px;
+}
+.photo {
+  background: #f4f4f2;
+  display: grid;
+  place-items: center;
+  width: 128px;
+  aspect-ratio: 1;
+}
+.photo img {
+  max-height: 115px;
+  max-width: 85%;
+  object-fit: contain;
+}
+.mini {
+  width: 72px;
+}
+.mini img {
+  max-height: 64px;
+}

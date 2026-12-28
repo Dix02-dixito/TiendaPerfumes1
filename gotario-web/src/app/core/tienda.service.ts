@@ -57,6 +57,8 @@ export class TiendaService {
       .pipe(tap((d) => this.nuevos.set(new Set(d.novedades.map((n) => n.producto.id)))));
   }
 
+  invalidarMarcas() { this.marcas$ = undefined; }
+
   marcas() {
     return (this.marcas$ ??= this.http.get<MarcaDto[]>(`${this.api}/marcas`).pipe(shareReplay(1)));
   }

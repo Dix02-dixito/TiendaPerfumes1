@@ -1,0 +1,104 @@
+<header class="heading">
+  <div>
+    <h1>Puntos contra entrega</h1>
+    <p>Ubicaciones disponibles para recoger pedidos.</p>
+  </div>
+  <button class="btn btn-ink" (click)="open()" [disabled]="loading() || busy()">
+    Agregar punto
+  </button>
+</header>
+<admin-estado [page]="this" />
+@if (!loading() && !failure()) {
+  @if (!active) {
+    <p class="notice">No quedan puntos activos. Contra entrega se ocultará en la tienda.</p>
+  }
+  <section class="panel">
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Punto</th>
+            <th>Ubicación</th>
+            <th>Horario</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of points; track p.id) {
+            @let v = parse(p.referencia);
+            <tr>
+              <td>
+                <b>{{ p.nombre }}</b>
+              </td>
+              <td>
+                {{ v[0] }} {{ v[1] }}
+                <div class="note">{{ v[3] }}</div>
+              </td>
+              <td>{{ v[2] || '—' }}</td>
+              <td>
+                <label class="check" [class.good]="p.activo"
+                  ><input
+                    type="checkbox"
+                    class="switch"
+                    #box
+                    [checked]="p.activo"
+                    [disabled]="busy()"
+                    (change)="toggle(p, box)"
+                  />{{ p.activo ? 'Activo' : 'Pausado' }}</label
+                >
+              </td>
+              <td>
+                <button class="btn btn-line btn-sm" [disabled]="busy()" (click)="open(p)">
+                  Editar
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty">
+                Aún no hay puntos. <button class="ghost" (click)="open()">Agregar punto</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}
+<dialog #modal aria-labelledby="pointTitle">
+  @if (item) {
+    <h3 id="pointTitle">{{ id ? 'Editar' : 'Agregar' }} punto</h3>
+    <label
+      >Nombre<input maxlength="80" [(ngModel)]="item.nombre" />
+      @if (sent && !item.nombre.trim()) {
+        <small class="bad">Escribe el nombre.</small>
+      }
+      @if (field('nombre'); as msg) {
+        <small class="bad">{{ msg }}</small>
+      }
+    </label>
+    @for (label of labels; track label; let i = $index) {
+      <label>{{ label }}<input [(ngModel)]="parts[i]" /></label>
+    }
+    <p class="note" [class.bad]="reference.length > 140">
+      {{ reference.length }} / 140 caracteres con las etiquetas de ubicación y horario.
+    </p>
+    <label
+      >Orden<input type="number" min="1" required #order [(ngModel)]="item.orden" />
+      @if (sent && !order.validity.valid) {
+        <small class="bad">Usa un entero positivo.</small>
+      }
+      @if (field('orden'); as msg) {
+        <small class="bad">{{ msg }}</small>
+      }
+    </label>
+    @if (error()) {
+      <p class="alert" role="alert">{{ error() }}</p>
+    }
+    <div class="tools">
+      <button class="ghost" (click)="modal.close()">Cancelar</button
+      ><button class="btn btn-ink" [disabled]="busy()" (click)="save()">Guardar</button>
+    </div>
+  }
+</dialog>

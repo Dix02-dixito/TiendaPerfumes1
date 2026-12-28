@@ -1,0 +1,124 @@
+<header class="heading">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Solo cuenta ventas registradas manualmente en Pedidos.</p>
+  </div>
+</header>
+<div class="tools filters">
+  <label
+    >Desde<span class="date-field"
+      ><input type="date" [(ngModel)]="from" [max]="max" (change)="to && filter('fechas')" /><span
+        aria-hidden="true"
+        >{{ date(from) || 'dd/mm/aaaa' }}</span
+      ></span
+    ></label
+  >
+  <label
+    >Hasta<span class="date-field"
+      ><input type="date" [(ngModel)]="to" [max]="max" (change)="from && filter('fechas')" /><span
+        aria-hidden="true"
+        >{{ date(to) || 'dd/mm/aaaa' }}</span
+      ></span
+    ></label
+  >
+  @for (n of [7, 30]; track n) {
+    <button class="btn btn-sm btn-line" (click)="filter('fechas', n)">Últimos {{ n }} días</button>
+  }
+  <button class="btn btn-sm btn-line" (click)="filter('mes')">Este mes</button
+  ><button class="btn btn-sm btn-line" (click)="filter('total')">Todo</button>
+</div>
+<admin-estado [page]="this" />
+@if (!loading() && !failure() && data; as d) {
+  <div class="kpis">
+    @for (
+      k of [
+        ['Ingresos', d.resumen.total | money],
+        ['Descuentos', d.resumen.descuentos | money],
+        ['Pedidos', d.resumen.pedidos],
+        ['Unidades', d.unidades],
+      ];
+      track k[0]
+    ) {
+      <div>
+        <span class="eyebrow">{{ k[0] }}</span
+        ><strong>{{ k[1] }}</strong>
+      </div>
+    }
+  </div>
+  @if (!d.resumen.pedidos) {
+    <div class="panel empty">
+      Sin ventas en este período. <a routerLink="/admin/pedidos/nuevo">Registrar venta</a>
+    </div>
+  }
+  <div class="pair">
+    @for (rows of [d.masVendidos, d.menosVendidos]; track $index) {
+      <section class="panel">
+        <h3>{{ $first ? 'Más' : 'Menos' }} vendidos</h3>
+        @for (r of rows.slice(0, 5); track r.id) {
+          <div class="rank">
+            <span>{{ r.nombre }}</span>
+            <div><i [style.width.%]="(100 * r.unidades) / peak(rows)"></i></div>
+            <b>{{ r.unidades }} u.</b>
+          </div>
+        } @empty {
+          <small>Sin ventas en estas fechas.</small>
+        }
+      </section>
+    }
+    <section class="panel">
+      <h3>Ventas por tamaño</h3>
+      <div class="chart">
+        <canvas #canvas aria-label="Unidades vendidas por tamaño" role="img"></canvas>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Tamaño</th>
+              <th>Unidades</th>
+              <th>Ventas brutas</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of d.presentaciones; track r.ml) {
+              <tr>
+                <td>{{ r.ml }} ml</td>
+                <td>{{ r.unidades }}</td>
+                <td>{{ r.importe | money }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel">
+      <h3>Perfumes sin ventas ({{ d.sinVentas.total }})</h3>
+      @for (row of d.sinVentas.filas; track row.id) {
+        <div class="row">
+          <span>{{ row.nombre }}</span
+          ><small>Stock {{ row.stock }}</small>
+        </div>
+      } @empty {
+        <small>Sin perfumes pendientes.</small>
+      }
+      @if (d.sinVentas.paginas > 1) {
+        <div class="pager">
+          <button
+            class="btn btn-line"
+            [disabled]="!d.sinVentas.anterior"
+            (click)="page(d.sinVentas.numero - 1)"
+          >
+            ‹</button
+          >{{ d.sinVentas.numero }} / {{ d.sinVentas.paginas
+          }}<button
+            class="btn btn-line"
+            [disabled]="!d.sinVentas.siguiente"
+            (click)="page(d.sinVentas.numero + 1)"
+          >
+            ›
+          </button>
+        </div>
+      }
+    </section>
+  </div>
+}

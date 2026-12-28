@@ -1,0 +1,250 @@
+<header class="heading">
+  <div>
+    <h1>{{ id ? 'Editar' : 'Crear' }} perfume</h1>
+    <p>Datos, existencias e imágenes del catálogo.</p>
+  </div>
+  <a class="ghost" routerLink="/admin/productos">‹ Volver</a>
+</header>
+<admin-estado [page]="this" />
+@if (!loading() && !failure()) {
+  @let p = model;
+  <form
+    #form
+    ngNoForm
+    novalidate
+    (input)="dirty.set(true)"
+    (change)="dirty.set(true)"
+    (submit)="$event.preventDefault(); save(form)"
+  >
+    <div class="pair">
+      <section class="panel">
+        <h3>Datos</h3>
+        <label
+          >Marca<select [(ngModel)]="p.marcaId" required>
+            <option [ngValue]="null">Elige una marca</option>
+            @for (m of brands; track m.id) {
+              <option [ngValue]="m.id">{{ m.nombre }}</option>
+            }
+          </select>
+          @if (submitted && !p.marcaId) {
+            <small class="bad">Selecciona una marca.</small>
+          }
+          @if (field('marca'); as msg) {
+            <small class="bad">{{ msg }}</small>
+          }
+        </label>
+        @if (!brands.length) {
+          <a routerLink="/admin/marcas">Agregar una marca</a>
+        }
+        <label
+          >Nombre<input required maxlength="100" [(ngModel)]="p.nombre" />
+          @if (submitted && !p.nombre.trim()) {
+            <small class="bad">Ingresa el nombre del perfume.</small>
+          }
+          @if (field('nombre'); as msg) {
+            <small class="bad">{{ msg }}</small>
+          }
+        </label>
+        <div class="pair">
+          <label
+            >Género<select [(ngModel)]="p.publico" required>
+              @for (g of ['Hombre', 'Mujer', 'Unisex']; track g) {
+                <option>{{ g }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Ocasión<select [(ngModel)]="p.ocasion">
+              <option>Día</option>
+              <option>Noche</option>
+            </select>
+            @if (field('ocasión'); as msg) {
+              <small class="bad">{{ msg }}</small>
+            }
+          </label>
+        </div>
+        <p class="note">Familias según ocasión y notas · {{ families() }}</p>
+        <label>Concentración<input disabled /></label
+        ><label
+          >Descripción<textarea disabled></textarea><small>{{ unavailable }}</small></label
+        >
+        @if (free || row?.producto?.notas) {
+          <label>Notas generales<textarea [(ngModel)]="free"></textarea></label>
+        }
+        @for (field of fields; track field; let i = $index) {
+          <label>Notas de {{ field.toLowerCase() }}<input [(ngModel)]="notes[i]" /></label>
+        }
+        <p class="note" [class.bad]="combine().length > 400">
+          {{ combine().length }} / 400 caracteres con etiquetas
+        </p>
+        <label
+          >Descuento del perfume (%)<input
+            type="number"
+            min="0"
+            max="70"
+            required
+            [(ngModel)]="p.descuento"
+            #discount
+          />
+          @if (submitted && !discount.validity.valid) {
+            <small class="bad">Indica un entero de 0 a 70.</small>
+          }
+          @if (field('descuento'); as msg) {
+            <small class="bad">{{ msg }}</small>
+          }
+        </label>
+        <label class="check"
+          ><input
+            type="checkbox"
+            [(ngModel)]="highlight"
+            [disabled]="
+              !row?.activo ||
+              (!highlight && !row?.ordenInicio && !showcase?.destacados?.includes(null))
+            "
+          />Destacado en Inicio</label
+        >
+        <label class="check"
+          ><input
+            type="checkbox"
+            [(ngModel)]="recent"
+            [disabled]="
+              !row?.activo ||
+              (!recent &&
+                !arrivals?.edicion?.seleccion?.includes(id!) &&
+                !arrivals?.edicion?.seleccion?.includes(null))
+            "
+          />Nuevo ingreso</label
+        >
+        <p class="note">
+          Para perfumes activos, hasta cuatro por sección.
+          @if (!id) {
+            Primero guarda el perfume.
+          }
+          <a routerLink="/admin/orden">Ver destacados</a> ·
+          <a routerLink="/admin/nuevos-ingresos">Ver ingresos</a>
+        </p>
+      </section>
+      <section class="panel">
+        <h3>Foto del frasco</h3>
+        @if (field('foto') || field('imagen'); as msg) {
+          <p class="bad">{{ msg }}</p>
+        }
+        <div class="tools">
+          <div class="photo">
+            @if (preview(p.foto, row?.producto?.imagenId); as src) {
+              <img appRecorte [src]="src" alt="Frasco" />
+            }
+          </div>
+          <button type="button" class="btn btn-line btn-sm" (click)="main.click()">
+            Subir foto del frasco</button
+          ><input
+            hidden
+            #main
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="pick($event)"
+          />
+        </div>
+        @if (submitted && !id && !p.foto) {
+          <small class="bad">Selecciona una foto del frasco.</small>
+        }
+        <p class="note">JPG, PNG o WebP · Máximo 2 MB por foto y 16 MB por formulario.</p>
+        <h3>Tamaños, precio, stock y foto</h3>
+        @for (ml of sizes; track ml; let i = $index) {
+          @let item = p.presentaciones[i];
+          <div class="size">
+            <b>{{ ml }} ml</b>
+            @if (ml === best) {
+              <span class="tag tag-acc">Más vendido</span>
+            }
+            <div class="pair">
+              <label
+                >Precio S/<input
+                  #price
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  max="10000"
+                  required
+                  [(ngModel)]="item.precio"
+                />
+                @if (submitted && !price.validity.valid) {
+                  <small class="bad">De 0.01 a 10000, hasta dos decimales.</small>
+                }
+                @if (field('precio de ' + ml + ' ml'); as msg) {
+                  <small class="bad">{{ msg }}</small>
+                }
+              </label>
+              <label
+                >Stock<input
+                  #stock
+                  type="number"
+                  min="0"
+                  max="9999"
+                  required
+                  [(ngModel)]="item.stock"
+                />
+                @if (submitted && !stock.validity.valid) {
+                  <small class="bad">De 0 a 9999 unidades enteras.</small>
+                }
+                @if (field('stock de ' + ml + ' ml'); as msg) {
+                  <small class="bad">{{ msg }}</small>
+                }
+              </label>
+            </div>
+            <div class="tools">
+              @if (sizePhoto(i); as src) {
+                <div class="photo mini"><img appRecorte [src]="src" [alt]="ml + ' ml'" /></div>
+                <button class="ghost" type="button" (click)="remove(i)">Quitar</button>
+              }
+              <button class="btn btn-sm btn-line" type="button" (click)="size.click()">
+                Subir foto</button
+              ><input
+                #size
+                hidden
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="pick($event, i)"
+              />
+            </div>
+          </div>
+        }
+        <label
+          >Descuento por tamaño<input type="number" disabled /><small>{{
+            unavailable
+          }}</small></label
+        >
+        <h3>Galería</h3>
+        <div class="tools">
+          @for (g of p.fotos.galeria; track $index; let i = $index) {
+            @if (!g.quitar && (g.id || g.archivo)) {
+              <div>
+                <div class="photo mini"><img [src]="preview(g.archivo, g.id)" alt="Galería" /></div>
+                <button type="button" class="ghost" (click)="remove(i, g)">Quitar</button>
+              </div>
+            }
+          }
+          <button type="button" class="btn btn-line btn-sm" (click)="gallery.click()">
+            + Agregar fotos</button
+          ><input
+            hidden
+            type="file"
+            multiple
+            #gallery
+            accept="image/jpeg,image/png,image/webp"
+            (change)="add($event)"
+          />
+        </div>
+      </section>
+    </div>
+    <div class="actions">
+      <a class="ghost" routerLink="/admin/productos">Cancelar</a>
+      @if (row?.activo) {
+        <button class="ghost" type="button" (click)="retire()" [disabled]="busy()">Retirar</button>
+      }
+      <button class="btn btn-ink" [disabled]="busy()">
+        {{ busy() ? 'Guardando…' : 'Guardar cambios' }}
+      </button>
+    </div>
+  </form>
+}

@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Router, NavigationEnd, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { CarritoService } from './core/carrito.service';
 import { TiendaService } from './core/tienda.service';
 import { Header } from './estructura/encabezado/encabezado';
@@ -16,6 +18,14 @@ import { MoneyPipe } from './compartido/soles.pipe';
   styleUrl: './app.scss',
 })
 export class App implements OnInit {
+  private router = inject(Router);
+  readonly admin = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => /^\/admin(?:[/?#]|$)/.test(e.urlAfterRedirects)),
+    ),
+    { initialValue: location.pathname.startsWith('/admin') },
+  );
   readonly tienda = inject(TiendaService);
   private carrito = inject(CarritoService);
 

@@ -1,0 +1,59 @@
+.count {
+  max-width: 250px;
+}
+.tools {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.tools h3 {
+  margin: 0;
+}
+.stage {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 1.45;
+  background: #f4f4f2 url('/img/banner-ruinas.png') center bottom/cover;
+  overflow: hidden;
+  text-align: center;
+}
+.stage strong {
+  display: block;
+  line-height: 1.1;
+  font:
+    14cqw/1.1 Anton,
+    sans-serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.stage img {
+  position: absolute;
+  inset: 16% 12% 5%;
+  width: 76%;
+  height: 79%;
+  object-fit: contain;
+}
+.stage span:empty {
+  display: none;
+}
+.stage span,
+.stage b {
+  position: absolute;
+  bottom: 10%;
+  left: 4%;
+  background: white;
+  font-size: 11px;
+  padding: 4px;
+}
+.stage b {
+  left: auto;
+  right: 4%;
+  background: #111;
+  color: white;
+}
+.mobile {
+  max-height: 160px;
+}
+.actions {
+  margin: 0;
+  padding: 12px 0;
+}

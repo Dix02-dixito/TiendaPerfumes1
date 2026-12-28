@@ -1,0 +1,86 @@
+<header class="heading">
+  <div>
+    <h1>Pedidos</h1>
+    <p>Consulta el historial y registra ventas pagadas.</p>
+  </div>
+  <a class="btn btn-ink" routerLink="nuevo">Registrar venta</a>
+</header>
+<admin-estado [page]="this" />
+@if (!loading() && !failure()) {
+  <section class="panel">
+    <div class="tools" (input)="page = 1">
+      <label
+        >Buscar<input type="search" placeholder="Código, cliente o teléfono" [(ngModel)]="query"
+      /></label>
+      <label
+        >Desde<span class="date-field"
+          ><input type="date" [max]="max" [(ngModel)]="from" /><span aria-hidden="true">{{
+            date(from) || 'dd/mm/aaaa'
+          }}</span></span
+        ></label
+      ><label
+        >Hasta<span class="date-field"
+          ><input type="date" [max]="max" [(ngModel)]="to" /><span aria-hidden="true">{{
+            date(to) || 'dd/mm/aaaa'
+          }}</span></span
+        ></label
+      >
+      <button class="ghost" (click)="reset()">Limpiar</button>
+    </div>
+    @if (to && from > to) {
+      <p class="bad">La fecha inicial supera a la final.</p>
+    }
+    @let rows = results;
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Unidades</th>
+            <th>Descuento</th>
+            <th>Total</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows.slice((page - 1) * 10, page * 10); track r.id) {
+            <tr>
+              <td>#{{ r.id }}</td>
+              <td>{{ date(r.fechaPedido) }}</td>
+              <td>
+                <b>{{ r.nombreCliente }}</b
+                ><br /><small>{{ r.telefono }}</small>
+              </td>
+              <td>{{ units(r) }}</td>
+              <td class="sale">{{ r.descuento | money }}</td>
+              <td>
+                <b>{{ r.total | money }}</b>
+              </td>
+              <td><a class="ghost" [routerLink]="[r.id]">Ver detalle</a></td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty">
+                No hay pedidos para mostrar. <a routerLink="nuevo">Registrar venta</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (rows.length > 10) {
+      <div class="pager">
+        <button class="btn btn-line" [disabled]="page === 1" (click)="page = page - 1">‹</button
+        >Página {{ page }} · {{ rows.length }} pedidos<button
+          class="btn btn-line"
+          [disabled]="page * 10 >= rows.length"
+          (click)="page = page + 1"
+        >
+          ›
+        </button>
+      </div>
+    }
+  </section>
+}

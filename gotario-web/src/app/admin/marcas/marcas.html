@@ -1,0 +1,76 @@
+<header class="heading">
+  <div>
+    <h1>Marcas</h1>
+    <p>Marcas y cantidad de perfumes del catálogo.</p>
+  </div>
+</header>
+<admin-estado [page]="this" />
+@if (!loading() && !failure()) {
+  <section class="panel">
+    <div class="tools">
+      <label
+        >Nueva marca<input
+          [(ngModel)]="newName"
+          maxlength="80"
+          (keydown.enter)="save()"
+          [attr.aria-invalid]="!!error() && invalid === 0"
+        />
+        @if (invalid === 0 && error()) {
+          <small class="bad">{{ error() }}</small>
+        }
+      </label>
+      <button class="btn btn-ink" (click)="save()" [disabled]="busy()">Agregar</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Marca</th>
+            <th>N.º de perfumes</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.id) {
+            <tr>
+              <td>
+                @if (editing === row.id) {
+                  <input
+                    aria-label="Renombrar"
+                    [(ngModel)]="name"
+                    maxlength="80"
+                    (keydown.enter)="save(row.id)"
+                  />
+                  @if (invalid === row.id && error()) {
+                    <small class="bad">{{ error() }}</small>
+                  }
+                } @else {
+                  <b>{{ row.nombre }}</b>
+                }
+              </td>
+              <td>{{ counts.get(row.id) ?? 0 }}</td>
+              <td>
+                @if (editing === row.id) {
+                  <button class="btn btn-sm btn-ink" (click)="save(row.id)" [disabled]="busy()">
+                    Guardar</button
+                  ><button class="ghost" (click)="editing = undefined">Cancelar</button>
+                } @else {
+                  <button
+                    class="ghost"
+                    (click)="editing = row.id; name = row.nombre; error.set('')"
+                  >
+                    Renombrar
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3" class="empty">Agrega tu primera marca para crear perfumes.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

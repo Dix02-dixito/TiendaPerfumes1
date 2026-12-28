@@ -1,0 +1,88 @@
+<header class="heading">
+  <div>
+    <h1>Productos y stock</h1>
+    <p>Precios, existencias y fotografías por presentación.</p>
+  </div>
+  <a class="btn btn-ink" routerLink="nuevo">+ Crear perfume</a>
+</header>
+<section class="panel">
+  <input
+    type="search"
+    placeholder="Buscar perfume o marca"
+    aria-label="Buscar perfume o marca"
+    (input)="search.next($any($event.target).value)"
+  />
+  <div class="tabs">
+    @for (tab of [true, false]; track tab) {
+      <button class="tab" [class.active]="active === tab" (click)="active = tab">
+        {{ tab ? 'Activos' : 'Retirados' }} ({{ filtered(tab).length }})
+      </button>
+    }
+  </div>
+  <admin-estado [page]="this" />
+  @if (!loading() && !failure()) {
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Foto</th>
+            <th>Perfume</th>
+            <th>Género</th>
+            @for (ml of sizes; track ml) {
+              <th>{{ ml }} ml</th>
+            }
+            <th>Oferta</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of filtered(active); track r.producto.id) {
+            @let item = r.producto;
+            <tr [class.retired]="!r.activo">
+              <td>
+                <div class="thumb">
+                  @if (item.imagenId) {
+                    <img appRecorte [src]="store.imagen(item.imagenId)" alt="" />
+                  }
+                </div>
+              </td>
+              <td>
+                <b>{{ item.nombre }}</b
+                ><br /><small>{{ item.marca?.nombre }}</small>
+              </td>
+              <td>{{ item.publico }}</td>
+              @for (ml of sizes; track ml) {
+                <td>
+                  @if (present(item, ml); as v) {
+                    {{ v.precio | money }}<br /><small
+                      [class.bad]="!v.stock"
+                      [class.low]="v.stock > 0 && v.stock <= 5"
+                      >{{ v.stock ? 'Stock ' + v.stock : 'Agotado' }}</small
+                    >
+                  } @else {
+                    —
+                  }
+                </td>
+              }
+              <td class="sale">{{ item.descuento }}%</td>
+              <td>
+                <div class="tools">
+                  <a class="btn btn-sm btn-line" [routerLink]="[item.id]">Editar</a
+                  ><button class="ghost" [disabled]="busy()" (click)="toggle(r)">
+                    {{ active ? 'Retirar' : 'Restaurar' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="empty" colspan="8">
+                No hay perfumes para mostrar. <a routerLink="nuevo">Crear perfume</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

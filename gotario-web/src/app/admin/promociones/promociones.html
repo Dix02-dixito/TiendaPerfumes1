@@ -1,0 +1,73 @@
+<header class="heading">
+  <div>
+    <h1>Promociones y packs</h1>
+    <p>Combinaciones de tres perfumes y sus tamaños disponibles.</p>
+  </div>
+  <a class="btn btn-ink" routerLink="nuevo">+ Crear promoción</a>
+</header>
+<admin-estado [page]="this" />
+@if (!loading() && !failure()) {
+  <section class="panel">
+    <div class="tabs">
+      @for (t of [true, false]; track t) {
+        <button class="tab" [class.active]="active === t" (click)="active = t">
+          {{ t ? 'Vigentes' : 'Retiradas' }}
+        </button>
+      }
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Pack</th>
+            <th>Perfumes</th>
+            <th>Tamaños</th>
+            <th>Descuento</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of list; track r.pack.id) {
+            @let p = r.pack;
+            <tr [class.retired]="!active">
+              <td>
+                <div class="trio">
+                  @for (d of p.detalles; track d.producto.id) {
+                    @if (d.producto.imagenId) {
+                      <img appRecorte [src]="store.imagen(d.producto.imagenId)" alt="" />
+                    }
+                  }
+                </div>
+                <b>{{ p.nombre }}</b>
+              </td>
+              <td>
+                @for (d of p.detalles; track d.producto.id) {
+                  <div>{{ d.producto.nombre }}</div>
+                }
+              </td>
+              <td>{{ p.tamanos.length ? p.tamanos.join(' / ') + ' ml' : 'Mixto' }}</td>
+              <td class="sale">{{ p.descuento == null ? 'Mejor oferta' : p.descuento + '%' }}</td>
+              <td [class.good]="active && p.desde">
+                {{ !active ? 'Retirada' : p.desde ? 'Vigente' : 'Agotado' }}
+              </td>
+              <td>
+                <a class="btn btn-sm btn-line" [routerLink]="[p.id]">Editar</a
+                ><button class="ghost" [disabled]="busy()" (click)="toggle(r)">
+                  {{ active ? 'Retirar' : 'Restaurar' }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty">
+                No hay promociones {{ active ? 'vigentes' : 'retiradas' }}.
+                <a routerLink="nuevo">Crear promoción</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

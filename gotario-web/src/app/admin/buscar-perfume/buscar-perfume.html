@@ -1,0 +1,18 @@
+<label
+  >{{ label()
+  }}<input
+    type="search"
+    autocomplete="off"
+    placeholder="Buscar perfume"
+    [attr.list]="list"
+    [value]="draft() ?? text()"
+    (focus)="$any($event.target).select()"
+    (input)="select($any($event.target).value)"
+    (blur)="restore($any($event.target))"
+    #field
+    (keydown.enter)="$event.preventDefault(); select(field.value)" />
+  <datalist [id]="list">
+    @for (o of options(); track o.id) {
+      <option [value]="describe(o)"></option>
+    }</datalist
+></label>

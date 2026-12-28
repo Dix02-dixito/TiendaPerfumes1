@@ -1,0 +1,60 @@
+.summary {
+  max-width: 400px;
+  margin-left: auto;
+}
+.summary p,
+.summary h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.summary h3:last-child {
+  border-top: 1px solid #e3e3e0;
+  padding-top: 14px;
+}
+.scroll {
+  margin-bottom: 14px;
+}
+td label {
+  margin: 0;
+}
+td:nth-child(2) {
+  min-width: 210px;
+}
+td:nth-child(3),
+td:nth-child(4) {
+  min-width: 126px;
+}
+@media (min-width: 760px) {
+  td span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  :host ::ng-deep admin-buscar-perfume label {
+    margin: 0;
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 759px) {
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+  thead {
+    display: none;
+  }
+  tr {
+    border-top: 1px solid #e3e3e0;
+    padding: 10px 0;
+  }
+  .scroll td {
+    border: 0;
+    padding: 6px 0;
+  }
+  td:nth-child(2) {
+    min-width: 0;
+  }
+}

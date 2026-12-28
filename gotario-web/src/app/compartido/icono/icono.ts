@@ -2,6 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { DomSanitizer } from '@angular/platform-browser';
 
 const P: Record<string, string> = {
+  stats: '<path d="M3 3v18h18M8 16V8m5 8V4m5 12v-5"/>',
+  label: '<path d="M3 3h8l10 10-8 8L3 11Z"/><circle cx="8" cy="8" r="1"/>',
+  sort: '<path d="M7 20V4l-4 4m4-4 4 4m6-4v16l-4-4m4 4 4-4"/>',
+  star: '<path d="m12 2 3 7 7 .5-5 5 1 7-6-3.5-6 3.5 1-7-5-5L9 9z"/>',
+  picture: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m5 20 10-9 6 6"/>',
+  pin: '<path d="M19 10q0 4-7 12-7-8-7-12a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
+  store: '<path d="m3 10 2-6h14l2 6M5 11v9h14v-9M3 10h18M10 20v-6h4v6"/>',
+  exit: '<path d="M10 3H4v18h6m0-9h11l-5-5m5 5-5 5"/>',
   bag: '<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',

@@ -1,0 +1,15 @@
+input {
+  max-width: 280px;
+}
+table {
+  min-width: 790px;
+}
+td:nth-child(n + 4) {
+  white-space: nowrap;
+}
+td:nth-child(n + 4) small {
+  font-weight: 700;
+}
+.low {
+  color: #9c5a00;
+}

@@ -1,0 +1,14 @@
+@let p = page();
+@if (p.loading()) {
+  <div class="panel" role="status" aria-label="Cargando">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="skel"></div>
+    }
+  </div>
+} @else if (p.failure()) {
+  <div class="alert" role="alert">
+    {{ p.failure() }} <button class="btn btn-line btn-sm" (click)="p.load()">Reintentar</button>
+  </div>
+} @else if (p.error()) {
+  <div class="alert" role="alert">{{ p.error() }}</div>
+}

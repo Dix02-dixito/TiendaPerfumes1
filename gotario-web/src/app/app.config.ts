@@ -1,3 +1,4 @@
+import {adminInterceptor} from './admin/admin.interceptor';
 import { ViewportScroller } from '@angular/common';
 import {
   ApplicationConfig,
@@ -26,7 +27,7 @@ export const appConfig: ApplicationConfig = {
         (document.querySelector('app-header')?.clientHeight ?? 0) + 16,
       ]);
     }),
-    provideHttpClient(withFetch(), withInterceptors([apiInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([adminInterceptor, apiInterceptor])),
     { provide: API_URL, useValue: environment.apiUrl },
   ],
 };

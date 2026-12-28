@@ -1,0 +1,29 @@
+<div class="admin shell">
+  <aside>
+    <a class="wordmark" routerLink="/"><app-icon name="drop" />gotario</a>
+    <nav>
+      <p>Administración</p>
+      @for (item of links; track item[0]) {
+        <a [routerLink]="'/admin/' + item[0]" routerLinkActive="active" ariaCurrentWhenActive="page"
+          ><app-icon [name]="item[2]" />{{ item[1] }}</a
+        >
+      }
+      <hr />
+      <a routerLink="/"><app-icon name="store" />Ver tienda</a>
+      <button (click)="logout()" [disabled]="closing()">
+        <app-icon name="exit" />Cerrar sesión
+      </button>
+    </nav>
+    <select aria-label="Administración" (change)="change($any($event.target))">
+      @for (item of links; track item[0]) {
+        <option [value]="item[0]" [selected]="item[0] === section()">{{ item[1] }}</option>
+      }
+      <option value="tienda">Ver tienda</option>
+      <option value="salir">Cerrar sesión</option>
+    </select>
+  </aside>
+  <section class="content">
+    <router-outlet (activate)="page = $event" (deactivate)="page = undefined" />
+  </section>
+  <admin-confirmacion />
+</div>

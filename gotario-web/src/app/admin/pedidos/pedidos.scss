@@ -1,0 +1,13 @@
+table {
+  min-width: 740px;
+}
+.tools label:first-child {
+  flex: 1;
+  min-width: min(100%, 220px);
+}
+.tools {
+  margin-bottom: 10px;
+}
+.tools label {
+  min-width: 164px;
+}

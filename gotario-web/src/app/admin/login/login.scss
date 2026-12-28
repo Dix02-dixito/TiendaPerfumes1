@@ -1,0 +1,39 @@
+.admin {
+  min-height: 100dvh;
+  background: #111;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.admin .panel {
+  width: min(420px, 100%);
+  padding: 20px;
+  margin: 0;
+}
+.wordmark app-icon {
+  color: #8a1c2c;
+}
+.admin h1 {
+  font-size: 34px;
+  margin-top: 22px;
+}
+p {
+  font-size: 14px;
+  color: #6b6b6b;
+}
+span {
+  position: relative;
+}
+span button {
+  position: absolute;
+  right: 8px;
+  top: 4px;
+}
+span input {
+  padding-right: 82px;
+}
+a.ghost {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}

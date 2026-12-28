@@ -1,11 +1,6 @@
 import { Routes } from '@angular/router';
 import { documentoValido, tituloDocumento } from './paginas/legal/documentos';
 
-const pronto = (title: string) => ({
-  loadComponent: () => import('./paginas/pendiente/pendiente').then(m => m.Pendiente),
-  data: { title },
-});
-
 export const routes: Routes = [
   { path: '', title: 'Gotario | Decants de perfumes originales', loadComponent: () => import('./paginas/inicio/inicio').then(m => m.Home) },
   { path: 'catalogo', title: 'Catálogo | Gotario', loadComponent: () => import('./paginas/catalogo/catalogo').then(m => m.Catalog) },
@@ -19,6 +14,6 @@ export const routes: Routes = [
   { path: 'contacto', title: 'Contacto | Gotario', loadComponent: () => import('./paginas/contacto/contacto').then(m => m.Contact) },
   { path: 'info/:tipo', canMatch: [documentoValido], title: tituloDocumento, loadComponent: () => import('./paginas/legal/legal').then(m => m.Legal) },
   { path: 'legal/:tipo', redirectTo: 'info/:tipo', pathMatch: 'full' },
-  { path: 'admin', title: 'Mi cuenta | Gotario', ...pronto('Administración') },
+  { path: 'admin', loadChildren: () => import('./admin/admin.rutas').then(m => m.adminRoutes) },
   { path: '**', title: 'No encontrada | Gotario', loadComponent: () => import('./paginas/no-encontrado/no-encontrado').then(m => m.NotFound) },
 ];

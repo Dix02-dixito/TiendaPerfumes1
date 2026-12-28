@@ -1,0 +1,13 @@
+.summary {
+  max-width: 330px;
+  margin: 24px 0 0 auto;
+}
+.summary > * {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.summary h3 {
+  padding-top: 14px;
+  border-top: 1px solid #e3e3e0;
+}

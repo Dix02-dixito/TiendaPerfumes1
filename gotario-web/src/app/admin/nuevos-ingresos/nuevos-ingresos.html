@@ -1,0 +1,100 @@
+<header class="heading">
+  <div>
+    <h1>Nuevos ingresos</h1>
+    <p>Elige hasta cuatro perfumes y su orden en Inicio.</p>
+  </div>
+</header>
+<admin-estado [page]="this" />
+@if (!loading() && !failure()) {
+  @let slots = edit.seleccion;
+  <div class="pair" (change)="dirty.set(true)" (input)="dirty.set(true)">
+    <section class="panel">
+      <h3>Imagen destacada</h3>
+      <label
+        >Perfume protagonista<select [ngModel]="slots[0]" (ngModelChange)="setFirst($event)">
+          <option [ngValue]="null">Sin selección</option>
+          @for (p of products; track p.id) {
+            <option [ngValue]="p.id" [disabled]="retired.has(p.id)">{{ p.nombre }}</option>
+          }
+        </select>
+        @if (field('portada'); as msg) {
+          <small class="bad">{{ msg }}</small>
+        }
+      </label>
+      <div class="stage">
+        <div>
+          @if (src) {
+            <img appRecorte [src]="src" alt="Portada" />
+          }
+          @if (decant) {
+            <img appRecorte class="decant" [src]="store.imagen(decant)" alt="Decant de 10 ml" />
+          }
+        </div>
+      </div>
+      <label
+        >Texto de portada<textarea maxlength="180" [(ngModel)]="edit.textoPortada"></textarea>
+        @if (field('texto de portada'); as msg) {
+          <small class="bad">{{ msg }}</small>
+        }
+      </label>
+      <label>Fondo<button class="btn btn-sm btn-line" disabled>Subir fondo</button></label>
+      <label class="check"
+        ><input type="checkbox" checked disabled />Mostrar el decant junto al frasco</label
+      ><small>{{ unavailable }}</small>
+      <p class="label">Foto del frasco (solo para esta imagen)</p>
+      <div class="tools">
+        <button class="btn btn-line btn-sm" (click)="file.click()">Subir frasco</button>
+        <input type="file" #file hidden accept="image/jpeg,image/png" (change)="pick($event)" />
+        @if (cover || (!remove && edit.imagenId)) {
+          <button class="ghost" (click)="clear()">Quitar</button>
+        }
+      </div>
+      <small>JPG o PNG · Hasta 2 MB</small>
+    </section>
+    <section class="panel">
+      <h3>Perfumes en Nuevos ingresos</h3>
+      <p class="note">Deja las cuatro posiciones vacías para usar la selección automática.</p>
+      @for (id of slots; track $index; let i = $index) {
+        <div class="slot">
+          <b>{{ i + 1 }}</b
+          ><span>{{ id ? name(id) : 'Sin selección' }}</span
+          ><button class="ghost" aria-label="Subir" [disabled]="$first" (click)="move(i, i - 1)">
+            ↑</button
+          ><button class="ghost" aria-label="Bajar" [disabled]="$last" (click)="move(i, i + 1)">
+            ↓
+          </button>
+        </div>
+      }
+      <label
+        >Favorito de los clientes<select [(ngModel)]="edit.favorito">
+          <option [ngValue]="0">Sin etiqueta</option>
+          @for (id of slots; track $index; let i = $index) {
+            <option [ngValue]="i + 1" [disabled]="!id && slots.some(hasValue)">
+              {{ i + 1 }} · {{ id ? name(id) : 'Automático' }}
+            </option>
+          }
+        </select>
+        @if (field('favorito'); as msg) {
+          <small class="bad">{{ msg }}</small>
+        }
+      </label>
+      @for (p of products; track p.id) {
+        <label class="check"
+          ><input
+            type="checkbox"
+            [checked]="slots.includes(p.id)"
+            [disabled]="!slots.includes(p.id) && (!slots.includes(null) || retired.has(p.id))"
+            (change)="toggle(p.id)"
+          />{{ p.nombre }}{{ retired.has(p.id) ? ' · Retirado' : '' }}</label
+        >
+      } @empty {
+        <p>No hay perfumes. <a routerLink="/admin/productos/nuevo">Crear perfume</a></p>
+      }
+    </section>
+  </div>
+  <div class="actions">
+    <button class="btn btn-ink" [disabled]="busy() || !dirty()" (click)="save()">
+      Guardar cambios
+    </button>
+  </div>
+}

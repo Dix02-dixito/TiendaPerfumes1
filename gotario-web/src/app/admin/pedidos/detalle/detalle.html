@@ -1,0 +1,59 @@
+<header class="heading">
+  <div>
+    <h1>
+      Pedido
+      @if (order) {
+        #{{ order.id }}
+      }
+    </h1>
+    <p>Detalle de la venta</p>
+  </div>
+  <a class="ghost" routerLink="/admin/pedidos">‹ Volver</a>
+</header>
+<admin-estado [page]="this" />
+@if (!loading() && !failure() && order; as r) {
+  <section class="panel">
+    <h3>{{ r.nombreCliente }}</h3>
+    <div class="tools">{{ r.telefono }} · {{ date(r.fechaPedido) }} · {{ r.estado }}</div>
+    <p>Modalidad · {{ r.direccion || 'Sin especificar' }}</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Perfume</th>
+            <th>Tamaño</th>
+            <th>Cantidad</th>
+            <th>Precio unitario</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of r.detalles; track $index) {
+            <tr>
+              <td>{{ d.nombre }}</td>
+              <td>{{ d.ml }} ml</td>
+              <td>{{ d.cantidad }}</td>
+              <td>{{ d.precio | money }}</td>
+              <td>{{ d.subtotal | money }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">Pedido sin líneas.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="summary">
+      <p>
+        Subtotal <b>{{ r.subtotal | money }}</b>
+      </p>
+      <p class="sale">
+        Descuento <b>−{{ r.descuento | money }}</b>
+      </p>
+      <h3>
+        Total <b>{{ r.total | money }}</b>
+      </h3>
+    </div>
+  </section>
+}

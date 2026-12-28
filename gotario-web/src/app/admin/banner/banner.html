@@ -1,0 +1,115 @@
+<header class="heading">
+  <div>
+    <h1>Banner</h1>
+    <p>El servidor guarda las tres campañas juntas. Las primeras posiciones son las visibles.</p>
+  </div>
+</header>
+<admin-estado [page]="this" />
+@if (!loading() && !failure()) {
+  @let b = data.banner;
+  <div (input)="dirty.set(true)" (change)="dirty.set(true)">
+    <label class="count"
+      >Campañas en rotación<select [(ngModel)]="b.cantidad">
+        @for (n of [1, 2, 3]; track n) {
+          <option [ngValue]="n">{{ n }}</option>
+        }
+      </select></label
+    >
+    @if (!data.productos.length) {
+      <p class="notice">Primero <a routerLink="/admin/productos/nuevo">crea un perfume</a>.</p>
+    }
+    @for (p of b.paneles; track p.id) {
+      <section class="panel">
+        <div class="tools">
+          <h3>Campaña {{ p.orden }}</h3>
+          <label class="check"
+            ><input
+              class="switch"
+              type="checkbox"
+              [checked]="p.orden <= b.cantidad"
+              [disabled]="p.orden === 1 && b.cantidad === 1"
+              (change)="toggle(p)"
+            />Activa</label
+          >
+        </div>
+        <div class="pair">
+          <div>
+            <label>Antetítulo<input maxlength="60" [(ngModel)]="p.etiqueta" /></label
+            ><label>Título<input maxlength="100" [(ngModel)]="p.titulo" /></label>
+            <label
+              >Texto alternativo de la imagen<textarea
+                maxlength="160"
+                [(ngModel)]="p.descripcion"
+              ></textarea>
+              @if (!p.descripcion?.trim() && p.orden <= b.cantidad) {
+                <small class="bad">Describe la imagen principal.</small>
+              }
+            </label>
+            <label>Botón<input maxlength="40" [(ngModel)]="p.textoEnlace" /></label>
+            <label
+              >Perfume<select [(ngModel)]="p.productoId">
+                <option [ngValue]="null">Elige un perfume</option>
+                @for (x of data.productos; track x.id) {
+                  <option [ngValue]="x.id" [disabled]="!x.activo">
+                    {{ x.nombre }}{{ x.activo ? '' : ' · Retirado' }}
+                  </option>
+                }
+              </select></label
+            >
+            <label
+              >Enlace<input
+                disabled
+                [value]="p.productoId ? '/perfume/' + p.productoId : ''"
+              /><small>{{ unavailable }}</small></label
+            >
+          </div>
+          <div>
+            <div class="stage">
+              <strong>{{ p.titulo }}</strong>
+              @if (preview(p.imagen, p.imagenId); as src) {
+                <img [src]="src" [alt]="p.descripcion || ''" />
+              }
+              <span>{{ p.etiqueta }}</span>
+              @if (p.textoEnlace) {
+                <b>{{ p.textoEnlace }}</b>
+              }
+            </div>
+            <p class="note">JPG o PNG · 100 × 100 px como mínimo · Hasta 12 MP y 2 MB</p>
+            <button class="btn btn-line btn-sm" (click)="image.click()">Subir imagen</button
+            ><input
+              #image
+              hidden
+              type="file"
+              accept="image/jpeg,image/png"
+              (change)="pick($event, p)"
+            />
+            <p class="label">Imagen para celular</p>
+            @if (!p.quitarMovil && preview(p.imagenMovil, p.imagenMovilId); as mobile) {
+              <img [src]="mobile" alt="Vista previa celular" class="mobile" /><button
+                class="ghost"
+                (click)="remove(p)"
+              >
+                Quitar
+              </button>
+            }
+            <button class="btn btn-line btn-sm" (click)="phone.click()">
+              Subir imagen para celular</button
+            ><input
+              #phone
+              hidden
+              type="file"
+              accept="image/jpeg,image/png"
+              (change)="pick($event, p, true)"
+            />
+            @if (issue(p)) {
+              <p class="bad">{{ issue(p) }}</p>
+            }
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ink" [disabled]="busy()" (click)="save()">Guardar campaña</button>
+        </div>
+      </section>
+    }
+  </div>
+}
